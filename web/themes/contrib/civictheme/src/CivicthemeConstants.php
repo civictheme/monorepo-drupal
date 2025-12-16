@@ -152,6 +152,11 @@ final class CivicthemeConstants {
   const NAVIGATION_DROPDOWN_DRAWER = 'drawer';
 
   /**
+   * Defines Navigation "cascade" dropdown type.
+   */
+  const NAVIGATION_DROPDOWN_CASCADE = 'cascade';
+
+  /**
    * Defines component summary length.
    */
   const COMPONENT_SUMMARY_DEFAULT_LENGTH = 160;

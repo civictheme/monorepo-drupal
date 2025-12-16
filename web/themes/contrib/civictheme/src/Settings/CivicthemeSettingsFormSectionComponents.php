@@ -220,6 +220,7 @@ class CivicthemeSettingsFormSectionComponents extends CivicthemeSettingsFormSect
         'dropdown' => CivicthemeConstants::NAVIGATION_DROPDOWN_DRAWER,
         'dropdown_columns' => 4,
         'dropdown_columns_fill' => FALSE,
+        'dropdown_cascade_levels' => 3,
         'is_animated' => FALSE,
       ],
       'secondary_navigation' => [
@@ -227,6 +228,7 @@ class CivicthemeSettingsFormSectionComponents extends CivicthemeSettingsFormSect
         'dropdown' => CivicthemeConstants::NAVIGATION_DROPDOWN_NONE,
         'dropdown_columns' => 4,
         'dropdown_columns_fill' => FALSE,
+        'dropdown_cascade_levels' => 3,
         'is_animated' => FALSE,
       ],
     ];
@@ -248,6 +250,7 @@ class CivicthemeSettingsFormSectionComponents extends CivicthemeSettingsFormSect
           'none' => $this->t('None'),
           'dropdown' => $this->t('Dropdown'),
           'drawer' => $this->t('Drawer'),
+          'cascade' => $this->t('Cascade'),
         ],
         '#default_value' => $this->themeConfigManager->load(sprintf('components.navigation.%s.dropdown', $navigation_name), $navigation_defaults['dropdown']),
       ];
@@ -274,6 +277,20 @@ class CivicthemeSettingsFormSectionComponents extends CivicthemeSettingsFormSect
         '#states' => [
           'visible' => [
             ':input[name="components[navigation][' . $navigation_name . '][dropdown]"]' => ['value' => CivicthemeConstants::NAVIGATION_DROPDOWN_DRAWER],
+          ],
+        ],
+      ];
+
+      $form['components']['navigation'][$navigation_name]['dropdown_cascade_levels'] = [
+        '#title' => $this->t('Number of levels in the cascade menu'),
+        '#description' => $this->t('Number of levels in the cascade menu.'),
+        '#type' => 'number',
+        '#min' => 1,
+        '#max' => 4,
+        '#default_value' => $this->themeConfigManager->load(sprintf('components.navigation.%s.dropdown_cascade_levels', $navigation_name), $navigation_defaults['dropdown_cascade_levels']),
+        '#states' => [
+          'visible' => [
+            ':input[name="components[navigation][' . $navigation_name . '][dropdown]"]' => ['value' => CivicthemeConstants::NAVIGATION_DROPDOWN_CASCADE],
           ],
         ],
       ];
