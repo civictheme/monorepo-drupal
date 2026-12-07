@@ -31,6 +31,25 @@
 > [!IMPORTANT]
 > For Drupal theme installation instructions, see [Installation instructions](https://docs.civictheme.io/installation/drupal-theme)
 
+## First-time setup
+
+> [!IMPORTANT]
+> Create your `.env` file before building. The stack does not create it for you.
+>
+> ```bash
+> cp .env.example .env
+> ```
+>
+> Then set `GITHUB_TOKEN` in `.env`, otherwise Composer is rate-limited by
+> GitHub and `composer install` can fail or stall. Create a
+> [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
+> with repository access set to **Public repositories** (read-only) and no
+> additional permissions, then paste it into `.env` or run `ahoy gh-token`.
+
+`.env` is gitignored. See the comments in [`.env.example`](.env.example) for
+every available setting, and [Development](docs/development.md) for building
+the stack.
+
 ## Monorepo documentation
 
 - [Development](docs/development.md)
