@@ -667,21 +667,6 @@ commands:
     aliases: ["bump-uikit"]
     cmd: npm run uikit-change
 
-  ## ── Worktrees ──────────────────────────────────────────────────────────────
-
-  worktree:clone:
-    usage: |
-      Seed another compose project (typically a git worktree's stack) with THIS
-      site's database volume and built app image. See the scaffold docs.
-    cmd: |
-      set -e
-      if [ ! -f scripts/quant/worktree-clone.sh ]; then
-        echo "[worktree:clone] scripts/quant/worktree-clone.sh is missing." >&2
-        exit 1
-      fi
-      src="${COMPOSE_PROJECT_NAME:-${SCAFFOLD_PROJECT:-}}"
-      scripts/quant/worktree-clone.sh "$src" "$@"
-
   ## ── Info ───────────────────────────────────────────────────────────────────
 
   info:
