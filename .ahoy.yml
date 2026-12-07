@@ -588,6 +588,20 @@ commands:
     usage: Run Bats tests (host only).
     cmd: ./scripts/test.assets.sh
 
+  vr-compare-develop:
+    usage: |
+      Take a visual regression snapshot named after the current branch
+      (slashes → hyphens) and compare it with the `develop` snapshot. On
+      develop it only (re)takes the `develop` snapshot. Host vr-drupal.
+    cmd: scripts/custom/vr-compare.sh develop
+
+  vr-compare-2.x:
+    usage: |
+      Take a visual regression snapshot named after the current branch
+      (slashes → hyphens) and compare it with the `2.x` snapshot. On 2.x it
+      only (re)takes the `2.x` snapshot. Host vr-drupal.
+    cmd: scripts/custom/vr-compare.sh 2.x
+
   ## ── Debug ──────────────────────────────────────────────────────────────────
 
   debug:
