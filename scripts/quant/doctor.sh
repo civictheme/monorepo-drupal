@@ -92,7 +92,8 @@ check_github_token() {
 
   if [ -z "$token" ]; then
     printf '  %b  GITHUB_TOKEN unset — composer install will be rate-limited at 60 req/h\n' "$WARN"
-    printf '       Generate one with: gh auth token   (then paste into .env)\n'
+    printf '       Create a fine-grained token with "Public repositories" (read-only) access at\n'
+    printf '       https://github.com/settings/personal-access-tokens/new   (then paste into .env)\n'
     return 0
   fi
 
