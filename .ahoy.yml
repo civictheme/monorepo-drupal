@@ -508,6 +508,20 @@ commands:
     usage: Run Bats tests (host only).
     cmd: ./scripts/test.assets.sh
 
+  vr-compare-develop:
+    usage: |
+      Take a visual regression snapshot named after the current branch
+      (slashes → hyphens) and compare it with the `develop` snapshot. On
+      develop it only (re)takes the `develop` snapshot. Host vr-drupal.
+    cmd: scripts/custom/vr-compare.sh develop
+
+  vr-compare-2.x:
+    usage: |
+      Take a visual regression snapshot named after the current branch
+      (slashes → hyphens) and compare it with the `2.x` snapshot. On 2.x it
+      only (re)takes the `2.x` snapshot. Host vr-drupal.
+    cmd: scripts/custom/vr-compare.sh 2.x
+
   ## ── Debug ──────────────────────────────────────────────────────────────────
 
   debug:
@@ -572,21 +586,6 @@ commands:
     usage: Change the version of CivicTheme UI Kit the repository is using.
     aliases: ["bump-uikit"]
     cmd: npm run uikit-change
-
-  ## ── Worktrees ──────────────────────────────────────────────────────────────
-
-  worktree:clone:
-    usage: |
-      Seed another compose project (typically a git worktree's stack) with THIS
-      site's database volume and built app image. See the scaffold docs.
-    cmd: |
-      set -e
-      if [ ! -f scripts/quant/worktree-clone.sh ]; then
-        echo "[worktree:clone] scripts/quant/worktree-clone.sh is missing." >&2
-        exit 1
-      fi
-      src="${COMPOSE_PROJECT_NAME:-${SCAFFOLD_PROJECT:-}}"
-      scripts/quant/worktree-clone.sh "$src" "$@"
 
   ## ── Info ───────────────────────────────────────────────────────────────────
 
