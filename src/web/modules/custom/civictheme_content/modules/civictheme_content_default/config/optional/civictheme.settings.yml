@@ -37,6 +37,7 @@ components:
       dropdown: drawer
       dropdown_columns: 4
       dropdown_columns_fill: false
+      dropdown_cascade_levels: 3
       is_animated: true
     secondary_navigation:
       dropdown: dropdown

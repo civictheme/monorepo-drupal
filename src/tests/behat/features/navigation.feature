@@ -13,6 +13,8 @@ Feature: Navigation
     Given no 'Primary Navigation' menu_links:
       | title                        | enabled | uri                 |
       | [TEST] External Primary link | 1       | https://example.com |
+      | [TEST] Cascade child         | 1       | internal:/          |
+      | [TEST] Cascade parent        | 1       | internal:/          |
     Given no 'Secondary Navigation' menu_links:
       | title                          | enabled | uri                 |
       | [TEST] External Secondary link | 1       | https://example.com |
@@ -66,3 +68,31 @@ Feature: Navigation
     And I should see the text "alert('XSS Secondary Navigation Menu Link')"
     And I should not see an "script#xss-menu-link--footer" element
     And I should see the text "alert('XSS Footer Menu Link')"
+
+  @api
+  Scenario: Primary navigation can be displayed as a cascade.
+    Given 'Primary Navigation' menu_links:
+      | title                        | enabled | uri                     | expanded |
+      | [TEST] Cascade parent        | 1       | internal:/              | 1        |
+    And 'Primary Navigation' menu_links:
+      | title                        | enabled | uri                     | expanded | parent                |
+      | [TEST] Cascade child         | 1       | internal:/              | 1        | [TEST] Cascade parent |
+    And I am logged in as a user with the "Site Administrator" role
+    When I visit current theme settings page
+    And I select "cascade" from "components[navigation][primary_navigation][dropdown]"
+    And I fill in "components[navigation][primary_navigation][dropdown_cascade_levels]" with "2"
+    And I press "Save configuration"
+    Then I should see the text "The configuration options have been saved."
+
+    When I go to homepage
+    Then I should see an ".ct-primary-navigation.ct-navigation--cascade .ct-cascading-navigation.ct-cascading-navigation--levels-2" element
+    And I should see an ".ct-cascading-navigation__menu-item[data-collapsible] > button.ct-cascading-navigation__menu-link" element
+    And I should see an ".ct-cascading-navigation__dropdown .ct-cascading-navigation__list--level-1" element
+    And I should see an "[data-cascading-navigation-overlay]" element
+
+    # Restore default settings.
+    When I visit current theme settings page
+    And I select "drawer" from "components[navigation][primary_navigation][dropdown]"
+    And I press "Save configuration"
+    Then I should see the text "The configuration options have been saved."
+

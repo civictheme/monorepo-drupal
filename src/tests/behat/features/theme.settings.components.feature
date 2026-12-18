@@ -89,12 +89,19 @@ Feature: Components settings are available in the theme settings
     And I should not see an "input[name='components[navigation][primary_navigation][dropdown_columns_fill]'].required" element
 
     And I should see the text "Animate"
+    And I should see an "select[name='components[navigation][primary_navigation][dropdown]'] option[value='cascade']" element
+    And I should see the text "Number of columns in the cascade"
+    And I should see an "input[name='components[navigation][primary_navigation][dropdown_cascade_levels]']" element
+    And I should not see an "input[name='components[navigation][primary_navigation][dropdown_cascade_levels]'].required" element
+
     And I should see an "input[name='components[navigation][primary_navigation][is_animated]']" element
     And I should not see an "input[name='components[navigation][primary_navigation][is_animated]'].required" element
 
     And I should see the text "Secondary navigation"
     And I should see an "select[name='components[navigation][secondary_navigation][dropdown]']" element
     And I should see an "select[name='components[navigation][secondary_navigation][dropdown]'].required" element
+    And I should not see an "select[name='components[navigation][secondary_navigation][dropdown]'] option[value='cascade']" element
+    And I should not see an "input[name='components[navigation][secondary_navigation][dropdown_cascade_levels]']" element
 
     And I should see the text "Number of columns in the drawer row"
     And I should see an "input[name='components[navigation][secondary_navigation][dropdown_columns]']" element

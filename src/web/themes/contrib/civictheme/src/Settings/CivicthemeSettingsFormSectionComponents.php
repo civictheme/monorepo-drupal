@@ -225,14 +225,15 @@ class CivicthemeSettingsFormSectionComponents extends CivicthemeSettingsFormSect
         'dropdown_columns_fill' => FALSE,
         'dropdown_cascade_levels' => 3,
         'is_animated' => FALSE,
+        'supports_cascade' => TRUE,
       ],
       'secondary_navigation' => [
         'title' => $this->t('Secondary navigation'),
         'dropdown' => CivicthemeConstants::NAVIGATION_DROPDOWN_NONE,
         'dropdown_columns' => 4,
         'dropdown_columns_fill' => FALSE,
-        'dropdown_cascade_levels' => 3,
         'is_animated' => FALSE,
+        'supports_cascade' => FALSE,
       ],
     ];
 
@@ -250,11 +251,12 @@ class CivicthemeSettingsFormSectionComponents extends CivicthemeSettingsFormSect
         '#type' => 'select',
         '#required' => TRUE,
         '#options' => [
-          'none' => $this->t('None'),
-          'dropdown' => $this->t('Dropdown'),
-          'drawer' => $this->t('Drawer'),
-          'cascade' => $this->t('Cascade'),
-        ],
+          CivicthemeConstants::NAVIGATION_DROPDOWN_NONE => $this->t('None'),
+          CivicthemeConstants::NAVIGATION_DROPDOWN_DROPDOWN => $this->t('Dropdown'),
+          CivicthemeConstants::NAVIGATION_DROPDOWN_DRAWER => $this->t('Drawer'),
+        ] + ($navigation_defaults['supports_cascade'] ? [
+          CivicthemeConstants::NAVIGATION_DROPDOWN_CASCADE => $this->t('Cascade'),
+        ] : []),
         '#default_value' => $this->themeConfigManager->load(sprintf('components.navigation.%s.dropdown', $navigation_name), $navigation_defaults['dropdown']),
       ];
 
@@ -284,19 +286,21 @@ class CivicthemeSettingsFormSectionComponents extends CivicthemeSettingsFormSect
         ],
       ];
 
-      $form['components']['navigation'][$navigation_name]['dropdown_cascade_levels'] = [
-        '#title' => $this->t('Number of levels in the cascade menu'),
-        '#description' => $this->t('Number of levels in the cascade menu.'),
-        '#type' => 'number',
-        '#min' => 1,
-        '#max' => 4,
-        '#default_value' => $this->themeConfigManager->load(sprintf('components.navigation.%s.dropdown_cascade_levels', $navigation_name), $navigation_defaults['dropdown_cascade_levels']),
-        '#states' => [
-          'visible' => [
-            ':input[name="components[navigation][' . $navigation_name . '][dropdown]"]' => ['value' => CivicthemeConstants::NAVIGATION_DROPDOWN_CASCADE],
+      if ($navigation_defaults['supports_cascade']) {
+        $form['components']['navigation'][$navigation_name]['dropdown_cascade_levels'] = [
+          '#title' => $this->t('Number of columns in the cascade'),
+          '#description' => $this->t('Number of menu levels shown as columns in the cascade dropdown, below the top level item. Deeper menu items are not shown. Make sure the menu block "Number of levels to display" is set high enough and "Expand all menu links" is enabled so that all levels are available.'),
+          '#type' => 'number',
+          '#min' => 1,
+          '#max' => 4,
+          '#default_value' => $this->themeConfigManager->load(sprintf('components.navigation.%s.dropdown_cascade_levels', $navigation_name), $navigation_defaults['dropdown_cascade_levels']),
+          '#states' => [
+            'visible' => [
+              ':input[name="components[navigation][' . $navigation_name . '][dropdown]"]' => ['value' => CivicthemeConstants::NAVIGATION_DROPDOWN_CASCADE],
+            ],
           ],
-        ],
-      ];
+        ];
+      }
 
       $form['components']['navigation'][$navigation_name]['is_animated'] = [
         '#title' => $this->t('Animate'),

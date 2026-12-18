@@ -75,6 +75,12 @@ function _civictheme_preprocess_block__navigation(array &$variables): void {
     $variables['dropdown_columns'] = (int) civictheme_get_theme_config_manager()->load(sprintf('components.navigation.%s.dropdown_columns', $key), 4);
     $variables['dropdown_columns_fill'] = (boolean) civictheme_get_theme_config_manager()->load(sprintf('components.navigation.%s.dropdown_columns_fill', $key), FALSE);
     $variables['is_animated'] = (boolean) civictheme_get_theme_config_manager()->load(sprintf('components.navigation.%s.is_animated', $key), FALSE);
+    if ($variables['dropdown'] === CivicthemeConstants::NAVIGATION_DROPDOWN_CASCADE) {
+      $cascade_levels = (int) civictheme_get_theme_config_manager()->load(sprintf('components.navigation.%s.dropdown_cascade_levels', $key), 3);
+      $variables['cascade_levels'] = max(1, min(4, $cascade_levels));
+      // Group cascade dropdowns per menu so that only one is open at a time.
+      $variables['menu_id'] = $variables['menu_id'] ?? strtr($menu_name, '_', '-');
+    }
     $variables['variant'] = $menu_name === 'civictheme_primary_navigation' ? 'primary' : 'secondary';
     $expand_all_items = $variables['elements']['#configuration']['expand_all_items'] ?? FALSE;
     _civictheme_preprocess_menu_items($variables['items'], $expand_all_items);

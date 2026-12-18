@@ -125,6 +125,9 @@ civictheme.settings:
                 dropdown_columns_fill:
                   label: 'Fill width of the last dropdown row'
                   type: boolean
+                dropdown_cascade_levels:
+                  label: 'Number of columns in the cascade'
+                  type: integer
                 is_animated:
                   label: 'Animate transition'
                   type: boolean
