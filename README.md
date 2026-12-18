@@ -7,11 +7,12 @@
 
 <p>Monorepo used to maintain CivicTheme and accompanying modules that are automatically published to another repositories on release.</p>
 
+
 <div align="center">
 
 [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/civictheme/monorepo-drupal.svg)](https://github.com/civictheme/monorepo-drupal/pulls)
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/civictheme/monorepo-drupal)
-[![CircleCI](https://circleci.com/gh/civictheme/monorepo-drupal.svg?style=shield)](https://circleci.com/gh/civictheme/monorepo-drupal)
+[![CI](https://github.com/civictheme/monorepo-drupal/actions/workflows/ci.yml/badge.svg)](https://github.com/civictheme/monorepo-drupal/actions/workflows/ci.yml)
 ![Drupal 10](https://img.shields.io/badge/Drupal-10-blue.svg)
 ![LICENSE](https://img.shields.io/github/license/civictheme/monorepo-drupal)
 [![RenovateBot](https://img.shields.io/badge/RenovateBot-enabled-brightgreen.svg?logo=renovatebot)](https://renovatebot.com)
@@ -29,6 +30,25 @@
 
 > [!IMPORTANT]
 > For Drupal theme installation instructions, see [Installation instructions](https://docs.civictheme.io/installation/drupal-theme)
+
+## First-time setup
+
+> [!IMPORTANT]
+> Create your `.env` file before building. The stack does not create it for you.
+>
+> ```bash
+> cp .env.example .env
+> ```
+>
+> Then set `GITHUB_TOKEN` in `.env`, otherwise Composer is rate-limited by
+> GitHub and `composer install` can fail or stall. Create a
+> [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
+> with repository access set to **Public repositories** (read-only) and no
+> additional permissions, then paste it into `.env` or run `ahoy gh-token`.
+
+`.env` is gitignored. See the comments in [`.env.example`](.env.example) for
+every available setting, and [Development](docs/development.md) for building
+the stack.
 
 ## Monorepo documentation
 

@@ -1,0 +1,12 @@
+name: CivicTheme Generated Content
+type: module
+description: Generated content for CivicTheme Drupal theme.
+core_version_requirement: ^10.6 || ^11
+package: CivicTheme
+dependencies:
+  - drupal:views
+  - generated_content:generated_content
+
+config_devel:
+  optional:
+    - views.view.cs_generated_content_list

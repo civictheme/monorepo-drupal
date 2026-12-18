@@ -11,7 +11,6 @@
  */
 
 import { select, input, search } from '@inquirer/prompts';
-import axios from 'axios';
 import { promises as fs } from 'fs';
 import { execSync } from 'child_process';
 import path from 'path';
@@ -28,6 +27,8 @@ const THEME_PACKAGE_JSON = path.join(ROOT_DIR, 'web/themes/contrib/civictheme/pa
 
 // GitHub repository information
 const GITHUB_API_URL = 'https://api.github.com/repos/civictheme/uikit/branches';
+// GitHub returns 30 branches per page by default; max is 100.
+const GITHUB_BRANCHES_PER_PAGE = 60;
 const GITHUB_COMMITS_API_URL = 'https://api.github.com/repos/civictheme/uikit/commits/';
 const GITHUB_REPO_URL = 'github:civictheme/uikit';
 const NPM_RELEASE_PACKAGE_NAME = '@civictheme/sdc';
@@ -84,14 +85,14 @@ async function handleReleaseInstallation() {
       source: async (input) => {
         if (input === undefined) {
           // Show first 20 versions by default
-          return availableVersions.slice(0, 20);
+          return availableVersions.slice(0, 100);
         }
         // Filter versions based on input
         return availableVersions
           .filter((ver) => ver.toLowerCase().includes(input.toLowerCase()))
-          .slice(0, 20); // Limit results for better performance
+          .slice(0, 100); // Limit results for better performance
       },
-      pageSize: 20
+      pageSize: 100
     });
 
     // Update package.json files
@@ -116,6 +117,7 @@ async function handleDevInstallation() {
     // Fetch branches from GitHub repository
     console.log('Fetching branches from GitHub...');
     const branches = await fetchGitHubBranches();
+    console.log('Number of Branches from GitHub... ' + branches.length);
     if (!branches || branches.length === 0) {
       throw new Error('No branches found or error fetching branches');
     }
@@ -138,7 +140,7 @@ async function handleDevInstallation() {
             return branch.toLowerCase().includes(input.toLowerCase())
           });
       },
-      pageSize: 50
+      pageSize: 100
     });
 
     // Fetch the latest commit hash for the selected branch
@@ -165,11 +167,12 @@ async function handleDevInstallation() {
 async function fetchNpmVersions(packageName) {
   try {
     console.log(`Fetching available versions for ${packageName}...`);
-    const response = await axios.get(`https://registry.npmjs.org/${packageName}`);
+    const response = await fetch(`https://registry.npmjs.org/${packageName}`);
+    const data = await response.json();
 
-    if (response.data && response.data.versions) {
+    if (data && data.versions) {
       // Get all versions and sort them in descending order
-      const versions = Object.keys(response.data.versions);
+      const versions = Object.keys(data.versions);
 
       // Sort versions (newest first)
       versions.sort((a, b) => {
@@ -206,12 +209,12 @@ async function fetchNpmVersions(packageName) {
  */
 async function fetchGitHubBranches() {
   try {
-    const response = await axios.get(GITHUB_API_URL, {
+    const response = await fetch(`${GITHUB_API_URL}?per_page=${GITHUB_BRANCHES_PER_PAGE}`, {
       headers: {
         'Accept': 'application/vnd.github+json'
       }
     });
-    return response.data;
+    return await response.json();
   } catch (error) {
     console.error('Error fetching branches:', error.message);
     console.log('Failed to fetch branches, using an empty list.');
@@ -225,15 +228,16 @@ async function fetchGitHubBranches() {
 async function fetchLatestCommitHash(branch) {
   try {
     console.log(`Fetching latest commit hash for branch '${branch}'...`);
-    const response = await axios.get(`${GITHUB_COMMITS_API_URL}${branch}`, {
+    const response = await fetch(`${GITHUB_COMMITS_API_URL}${branch}`, {
       headers: {
         'Accept': 'application/vnd.github+json'
       }
     });
+    const data = await response.json();
 
-    if (response.data && response.data.sha) {
-      console.log(`Found latest commit: ${response.data.sha.substring(0, 8)}...`);
-      return response.data.sha;
+    if (data && data.sha) {
+      console.log(`Found latest commit: ${data.sha.substring(0, 8)}...`);
+      return data.sha;
     }
 
     throw new Error('Could not retrieve commit hash from response');
