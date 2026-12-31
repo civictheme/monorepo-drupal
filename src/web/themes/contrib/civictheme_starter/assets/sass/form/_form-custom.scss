@@ -47,7 +47,7 @@
     }
 
     &:focus-visible {
-      outline: var(--ct-input-outline-width) solid var(--ct-input-outline-color);
+      outline: var(--ct-input-outline-width) solid var(--ct-input-focus-outline-color);
       outline-offset: var(--ct-input-outline-offset);
     }
 
