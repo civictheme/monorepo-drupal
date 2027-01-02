@@ -39,8 +39,8 @@
     "uikit-install": "rm -Rf components > /dev/null 2>&1 && ([ -d \"node_modules/@civictheme/uikit/packages/sdc/components\" ] && cp -R node_modules/@civictheme/uikit/packages/sdc/components components || ([ -d \"node_modules/@civictheme/sdc/components\" ] && cp -R node_modules/@civictheme/sdc/components components || (echo \"Error: No components directory found\" && exit 1))) && node build.js sdc_namespace"
   },
   "dependencies": {
-    "@popperjs/core": "^2.11.8",
-    "@civictheme/uikit": "github:civictheme/uikit#10e109e47fb66f3d6d1b12df2980c1c7be53427b"
+    "@civictheme/uikit": "github:civictheme/uikit#2965f68e6ecb0d0efeb61aa8ecbd327c2adcf96d",
+    "@popperjs/core": "^2.11.8"
   },
   "devDependencies": {
     "@civictheme/drupal-attribute": "^2.0.1",
