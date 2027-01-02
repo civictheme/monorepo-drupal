@@ -4,7 +4,7 @@
     "scripts/civictheme-dependency-checker"
   ],
   "dependencies": {
-    "@civictheme/uikit": "github:civictheme/uikit#aba0a24d22e99ac40f7fedd75470a1093916ffaf"
+    "@civictheme/uikit": "github:civictheme/uikit#adb12960943692f668310bba6d2609c2ac49d424"
   },
   "scripts": {
     "uikit-change": "npm start --workspace=civictheme-uikit-version-change",
