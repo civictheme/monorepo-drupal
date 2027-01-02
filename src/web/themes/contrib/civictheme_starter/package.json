@@ -38,6 +38,7 @@
     "tokens:build": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs build --out dist/tokens",
     "tokens:check": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs check",
     "tokens:generate": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs generate",
+    "tokens:ingest": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs ingest",
     "tokens:set": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs set",
     "tokens:validate": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs validate --variables dist/civictheme_starter.variables.css --css dist --css components",
     "uikit-clean-install": "rm -Rf components tokens > /dev/null 2>&1 && rm -Rf node_modules/@civictheme > /dev/null 2>&1 && npm install && npm run uikit-install",

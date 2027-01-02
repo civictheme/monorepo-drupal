@@ -59,6 +59,8 @@ then on:
   and `npm run dist` builds it into `dist/<your_theme>.variables.css`.
   `npm run tokens:check` reports contrast and `npm run tokens:generate`
   derives the palette from the three brand colours.
+  `npm run tokens:ingest -- <Light.tokens.json> <Dark.tokens.json>` merges a
+  Figma export of the colour variables into `tokens/color.json`.
 
 After generating, build the front end:
 
