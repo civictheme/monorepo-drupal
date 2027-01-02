@@ -36,7 +36,9 @@ export default defineConfig(({ mode }) => ({
             server.watcher.emit('change', resolve(distDir, filename));
           }, 50));
         });
-        server.httpServer?.on('close', () => watcher.close());
+        if (server.httpServer) {
+          server.httpServer.on('close', () => watcher.close());
+        }
       },
     },
   ],
