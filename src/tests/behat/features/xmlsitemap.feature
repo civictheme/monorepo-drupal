@@ -1,23 +1,22 @@
 @p0 @civictheme @xmlsitemap
 Feature: XML Sitemap
 
-  @api
   Scenario: XML Sitemap is accessible
 
-    Given civictheme_page content:
+    Given the following "civictheme_page" content exists:
       | title                 | status | moderation_state | path                 |
       | [TEST] Published page | 1      | published        | /test-published-page |
       | [TEST] Draft page     | 0      | draft            | /test-draft-page     |
-    And civictheme_event content:
+    And the following "civictheme_event" content exists:
       | title                  | status | moderation_state | path                         |
       | [TEST] Published event | 1      | published        | /events/test-published-event |
       | [TEST] Draft event     | 0      | draft            | /events/test-draft-event     |
-    And civictheme_alert content:
+    And the following "civictheme_alert" content exists:
       | title                  | status | moderation_state | path                         |
       | [TEST] Published alert | 1      | published        | /alerts/test-published-alert |
       | [TEST] Draft alert     | 0      | draft            | /alerts/test-draft-alert     |
 
-    Given I run drush "simple-sitemap:generate" "--uri=http://example.com"
+    Given I run the drush command "simple-sitemap:generate" with the arguments "--uri=http://example.com"
     When I go to "sitemap.xml"
     Then the response status code should be 200
 

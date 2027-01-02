@@ -1,7 +1,6 @@
 @p1 @civictheme @civictheme_form_updates @civictheme_core_form
 Feature: Test a sample of the core form elements
 
-  @api
   Scenario: Fields appear as expected in civictheme
     Given I am an anonymous user
     When I visit "/civictheme-core-form-elements"
@@ -194,15 +193,14 @@ Feature: Test a sample of the core form elements
     And I should see "Markup within a form" in the "h2" element
     And I should see "Test content 1" in the "#edit-non-form-elements p" element
     And I should see an "#edit-non-form-elements ul li" element
-    And I should see the text "List Item 1"
-    And I should see the text "List Item 2"
-    And I should see the text "List Item 3"
+    And I should see "List Item 1"
+    And I should see "List Item 2"
+    And I should see "List Item 3"
     And I should see an ".ct-link" element
-    And I should see the link "Examples" with "https://www.drupal.org/docs/8/api/form-api/examples"
+    And the link "Examples" with the href "https://www.drupal.org/docs/8/api/form-api/examples" should exist
 
-  @api
   Scenario: Fields appear as expected in admin theme
-    Given I am logged in as a user with the "Site Administrator" role
+    Given I am logged in as a user with the role "Site Administrator"
     When I visit "/admin/structure/civictheme-core-form-elements"
 
     Then I should see "Core Form Elements Form (Admin Theme)" in the ".page-title" element
@@ -377,9 +375,9 @@ Feature: Test a sample of the core form elements
     And I should see an ".form-select.form-element.form-element--type-select" element
 
     # Markup within a form
-    And I should see the text "Markup within a form"
-    And I should see the text "Test content 1"
-    And I should see the text "List Item 1"
-    And I should see the text "List Item 2"
-    And I should see the text "List Item 3"
-    And I should see the link "Examples" with "https://www.drupal.org/docs/8/api/form-api/examples"
+    And I should see "Markup within a form"
+    And I should see "Test content 1"
+    And I should see "List Item 1"
+    And I should see "List Item 2"
+    And I should see "List Item 3"
+    And the link "Examples" with the href "https://www.drupal.org/docs/8/api/form-api/examples" should exist

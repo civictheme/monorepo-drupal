@@ -5,20 +5,20 @@ Feature: Civictheme media tags vocabulary roles access
   for designated roles.
 
   Background: Default vocabulary provided
-    Given civictheme_media_tags terms:
+    Given the following "civictheme_media_tags" terms exist:
       | name             | parent | tid      |
       | Test Media Tag 1 | 0      | 60000001 |
 
-  @api @nosuggest
+  @nosuggest
   Scenario Outline: Media type permisson validated by designated users
-    Given I am logged in as a user with the "<role>" role
+    Given I am logged in as a user with the role "<role>"
 
     When I go to "/admin/structure/taxonomy/manage/civictheme_media_tags/add"
-    Then I should get a "<response_add>" HTTP response
+    Then the response status code should be <response_add>
     When I go to "/taxonomy/term/60000001/edit"
-    Then I should get a "<response_edit>" HTTP response
+    Then the response status code should be <response_edit>
     When I go to "/taxonomy/term/60000001/delete"
-    Then I should get a "<response_delete>" HTTP response
+    Then the response status code should be <response_delete>
 
     Examples:
       | role                          | response_add | response_edit | response_delete |

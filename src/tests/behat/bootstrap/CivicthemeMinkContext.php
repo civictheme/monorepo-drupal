@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use Drupal\DrupalExtension\Context\MinkContext;
+use Behat\MinkExtension\Context\MinkContext;
 
 /**
  * Mink context with assertions hardened for real-browser timing.
@@ -20,7 +20,7 @@ class CivicthemeMinkContext extends MinkContext {
   protected const TEXT_ASSERTION_WAIT = 10;
 
   /**
-   * Assert text is visible, retrying while the browser settles.
+   * Assert text is on the page, retrying while the browser settles.
    *
    * In javascript sessions the click that triggers a navigation can return
    * before the new document is committed, so a single immediate DOM read can
@@ -29,14 +29,17 @@ class CivicthemeMinkContext extends MinkContext {
    * Non-javascript sessions see the final page on the first try, so the loop
    * exits immediately and behaviour is unchanged.
    *
-   * No step attribute here: Behat finds the parent's Then attribute through
+   * No step attribute here: Behat finds the parent's Then annotation through
    * the method prototype, and re-declaring it registers the step twice.
+   *
+   * @param string $text
+   *   The text to look for.
    */
-  public function assertTextVisible(string $text): void {
+  public function assertPageContainsText($text): void {
     $end = microtime(TRUE) + static::TEXT_ASSERTION_WAIT;
     while (TRUE) {
       try {
-        parent::assertTextVisible($text);
+        parent::assertPageContainsText($text);
         return;
       }
       catch (\Exception $e) {

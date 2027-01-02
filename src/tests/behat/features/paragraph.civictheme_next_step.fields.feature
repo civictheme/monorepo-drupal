@@ -1,9 +1,8 @@
 @p1 @civictheme @civictheme_next_step
 Feature: Next step fields
 
-  @api
   Scenario: Fields appear as expected
-    Given I am logged in as a user with the "Site Administrator" role
+    Given I am logged in as a user with the role "Site Administrator"
     When I visit "node/add/civictheme_page"
     And I fill in "Title" with "[TEST] Page fields"
     And I press "Add Next step"

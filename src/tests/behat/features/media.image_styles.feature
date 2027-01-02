@@ -1,9 +1,8 @@
 @p0 @civictheme @media @image_styles
 Feature: Image styles
 
-  @api
   Scenario Outline: Image styles exist with settings.
-    Given I am logged in as a user with the "Administrator" role
+    Given I am logged in as a user with the role "Administrator"
     When I go to "admin/config/media/image-styles/manage/<machine_name>"
     And the "Image style name" field should contain "<style>"
     And I should see "<effect>"

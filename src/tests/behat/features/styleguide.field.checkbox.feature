@@ -1,9 +1,8 @@
 @civictheme @styleguide @field
 Feature: Field, Checkbox
 
-  @api
   Scenario: Checkbox
-    Given I am logged in as a user with the "Administrator" role
+    Given I am logged in as a user with the role "Administrator"
     When I go to "admin/appearance/styleguide"
     Then the response status code should be 200
 

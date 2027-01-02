@@ -1,9 +1,8 @@
 @p0 @civictheme @civictheme_card @civictheme_navigation_card_ref
 Feature: Navigation reference Card fields
 
-  @api
   Scenario: Fields appear as expected
-    Given I am logged in as a user with the "Site Administrator" role
+    Given I am logged in as a user with the role "Site Administrator"
     When I visit "node/add/civictheme_page"
     And I fill in "Title" with "[TEST] Page fields"
     When I press "Add Manual list"

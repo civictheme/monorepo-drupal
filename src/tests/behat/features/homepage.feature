@@ -3,14 +3,13 @@ Feature: Homepage
 
   Ensure that homepage is displayed as expected.
 
-  @api
   Scenario: Anonymous user visits homepage
     Given I go to the homepage
-    And I should be in the "<front>" path
+    And the path should be "<front>"
     Then I save screenshot
 
-  @api @javascript
+  @javascript
   Scenario: Anonymous user visits homepage
     Given I go to the homepage
-    And I should be in the "<front>" path
+    And the path should be "<front>"
     Then I save screenshot

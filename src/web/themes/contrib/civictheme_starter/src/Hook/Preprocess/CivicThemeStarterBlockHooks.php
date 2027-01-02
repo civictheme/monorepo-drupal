@@ -229,8 +229,8 @@ class CivicThemeStarterBlockHooks {
       $variables['items'] = $variables['content']['#items'] ?? [];
       $variables['dropdown'] = $this->configManager()->load(sprintf('components.navigation.%s.dropdown', $key), $menu_name === 'civictheme_primary_navigation' ? CivicthemeConstants::NAVIGATION_DROPDOWN_DRAWER : CivicthemeConstants::NAVIGATION_DROPDOWN_DROPDOWN);
       $variables['dropdown_columns'] = (int) $this->configManager()->load(sprintf('components.navigation.%s.dropdown_columns', $key), 4);
-      $variables['dropdown_columns_fill'] = (boolean) $this->configManager()->load(sprintf('components.navigation.%s.dropdown_columns_fill', $key), FALSE);
-      $variables['is_animated'] = (boolean) $this->configManager()->load(sprintf('components.navigation.%s.is_animated', $key), FALSE);
+      $variables['dropdown_columns_fill'] = (bool) $this->configManager()->load(sprintf('components.navigation.%s.dropdown_columns_fill', $key), FALSE);
+      $variables['is_animated'] = (bool) $this->configManager()->load(sprintf('components.navigation.%s.is_animated', $key), FALSE);
       $variables['variant'] = $menu_name === 'civictheme_primary_navigation' ? 'primary' : 'secondary';
       $expand_all_items = $variables['elements']['#configuration']['expand_all_items'] ?? FALSE;
       MenuTreeMapper::processMenuItems($variables['items'], $expand_all_items);

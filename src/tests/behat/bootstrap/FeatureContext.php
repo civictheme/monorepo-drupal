@@ -13,30 +13,11 @@ use Behat\Mink\Driver\Selenium2Driver;
 use Behat\Mink\Element\DocumentElement;
 use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Exception\ElementNotFoundException;
-use DrevOps\BehatSteps\ContentTrait;
-use DrevOps\BehatSteps\DateTrait;
-use DrevOps\BehatSteps\ElementTrait;
-use DrevOps\BehatSteps\FieldTrait;
-use DrevOps\BehatSteps\FileTrait;
-use DrevOps\BehatSteps\JsTrait;
-use DrevOps\BehatSteps\LinkTrait;
-use DrevOps\BehatSteps\MediaTrait;
-use DrevOps\BehatSteps\MenuTrait;
-use DrevOps\BehatSteps\ParagraphsTrait;
-use DrevOps\BehatSteps\PathTrait;
-use DrevOps\BehatSteps\SelectTrait;
-use DrevOps\BehatSteps\TaxonomyTrait;
-use DrevOps\BehatSteps\TestmodeTrait;
-use DrevOps\BehatSteps\VisibilityTrait;
-use DrevOps\BehatSteps\WaitTrait;
-use DrevOps\BehatSteps\WatchdogTrait;
-use DrevOps\BehatSteps\WysiwygTrait;
+use DrevOps\BehatSteps\Backend\Entity\EntityStub;
+use DrevOps\BehatSteps\Backend\Entity\EntityStubInterface;
+use DrevOps\BehatSteps\DrupalContext;
 use Drupal\Core\Extension\Exception\UnknownExtensionException;
 use Drupal\Core\Url;
-use Drupal\DrupalExtension\Context\DrupalContext;
-use Drupal\menu_link_content\Entity\MenuLinkContent;
-use Drupal\node\Entity\Node;
-use Drupal\search_api\Plugin\search_api\datasource\ContentEntity;
 
 /**
  * Defines application features from the specific context.
@@ -46,34 +27,50 @@ use Drupal\search_api\Plugin\search_api\datasource\ContentEntity;
  */
 class FeatureContext extends DrupalContext {
 
-  use BlockTrait;
-  use BlockContentTrait;
   use FormMarkupTrait;
-  use ContentTrait;
-  use DateTrait;
-  use ElementTrait;
-  use FieldTrait;
-  use FileTrait;
-  use JsTrait;
-  use LinkTrait;
-  use MediaTrait;
-  use MenuTrait;
-  use PathTrait;
-  use ParagraphsTrait;
-  use SelectTrait;
-  use TaxonomyTrait;
-  use TestmodeTrait;
-  use WatchdogTrait;
-  use WaitTrait;
-  use WysiwygTrait;
-  use VisibilityTrait;
 
   /**
-   * Keep track of drush output.
+   * Delete the media of a type that match conditions.
    *
-   * @var string|bool
+   * The media creation step deletes existing matches first and passes every
+   * table column as a query condition. Computed fields such as
+   * moderation_state and multi-column names such as "field:value" cannot be
+   * queried, so existing media is matched on its name alone.
+   *
+   * @param string $media_type
+   *   The media type.
+   * @param array<string, mixed> $conditions
+   *   Conditions keyed by field names.
    */
-  protected $drushOutput;
+  public function mediaDelete(string $media_type, array $conditions): void {
+    if (isset($conditions['name'])) {
+      $conditions = ['name' => $conditions['name']];
+    }
+
+    parent::mediaDelete($media_type, $conditions);
+  }
+
+  /**
+   * Find a menu by its label.
+   *
+   * Drupal core and CivicTheme both ship a menu labelled "Footer". Steps name
+   * a menu by its label, so the CivicTheme menu wins when both match.
+   *
+   * @param string $label
+   *   The label of the menu.
+   *
+   * @return \DrevOps\BehatSteps\Backend\Entity\EntityStubInterface|null
+   *   The stub of the menu, carrying its 'id', or NULL if not found.
+   */
+  public function menuFindByLabel(string $label): ?EntityStubInterface {
+    foreach ($this->menuLoadMultiple(['label' => $label]) as $id => $menu) {
+      if (str_starts_with((string) $id, 'civictheme-')) {
+        return $menu;
+      }
+    }
+
+    return parent::menuFindByLabel($label);
+  }
 
   /**
    * Assert that content is present in an iframe.
@@ -205,38 +202,30 @@ class FeatureContext extends DrupalContext {
    * @SuppressWarnings("PHPMD.ExcessiveParameterList")
    */
   public function paragraphsAddToParentEntityWithFields(string $field_name, string $bundle, string $entity_type, string $parent_entity_field, string $parent_entity_bundle, string $parent_entity_type, string $parent_entity_field_name, string $parent_entity_field_identifer, int $delta, string $paragraph_type, TableNode $fields): void {
-    // Get paragraph field name for this entity type.
-    $this->paragraphsValidateEntityFieldName($entity_type, $bundle, $field_name);
-
-    // Find previously created entity by entity_type, bundle and identifying
-    // field value.
-    $node = $this->paragraphsFindEntity(
+    // Find the previously created parent entity by its identifying field.
+    $parent = $this->paragraphsGetParentEntity(
       $parent_entity_type,
       $parent_entity_bundle,
+      $parent_entity_field,
       $parent_entity_field_name,
       $parent_entity_field_identifer,
     );
 
-    $referenceItem = $node?->get($parent_entity_field)->get($delta);
-    if (!$referenceItem) {
-      throw new \Exception(sprintf('Unable to find entity that matches delta: "%s"', print_r($delta, TRUE)));
+    $storage = \Drupal::entityTypeManager()->getStorage($parent_entity_type);
+    $storage->resetCache();
+    $id_key = $this->paragraphsGetIdKey($parent_entity_type);
+    /** @var \Drupal\Core\Entity\FieldableEntityInterface|null $parent_loaded */
+    $parent_loaded = $storage->load($parent->getValues()[$id_key]);
+
+    $reference_item = $parent_loaded?->get($parent_entity_field)->get($delta);
+    if (!$reference_item) {
+      throw new \Exception(sprintf('Unable to find entity that matches delta: "%s"', $delta));
     }
 
-    /**
-     * @var \Drupal\entity_reference_revisions\Plugin\DataType\EntityReferenceRevisions $entity
-     */
-    $entity = $referenceItem->get('entity');
-    $entity = $entity->getTarget()?->getValue();
+    $wrapper = new EntityStub($entity_type, $bundle, ['id' => $reference_item->get('target_id')->getValue()]);
 
-    // Get fields from scenario, parse them and expand values according to
-    // field tables.
-    $stub = (object) $fields->getRowsHash();
-    $stub->type = $paragraph_type;
-    $this->parseEntityFields('paragraph', $stub);
-    $this->paragraphsExpandEntityFields('paragraph', $stub);
-
-    // Attach paragraph from stub to node.
-    $this->paragraphsAttachFromStubToEntity($entity, $field_name, $paragraph_type, $stub);
+    // Attach a new paragraph, built from the scenario fields, to the wrapper.
+    $this->paragraphsAttachFromStubToEntity($wrapper, $field_name, $paragraph_type, $this->paragraphsBuildStub($paragraph_type, $fields->getRowsHash()));
   }
 
   /**
@@ -277,51 +266,6 @@ class FeatureContext extends DrupalContext {
         element = element.parentElement;
       }
     ");
-  }
-
-  /**
-   * Assert link with a href does not exist.
-   *
-   * Note that simplified wildcard is supported in "href".
-   *
-   * @code
-   * Then I should not see the link "About us" with "/about-us"
-   * Then I should not see the link "About us" with "/about-us" in ".main-nav"
-   * Then I should not see the link "About us" with "/about*" in ".main-nav"
-   * @endcode
-   *
-   * @Then I should not see the link :text with :href
-   * @Then I should not see the link :text with :href in :locator
-   *
-   * @todo Remove with next behat-steps release.
-   */
-  public function linkAssertTextHrefNotExists(string $text, string $href, ?string $locator = NULL): void {
-    /** @var \Behat\Mink\Element\DocumentElement $page */
-    $page = $this->getSession()->getPage();
-
-    $element = $page;
-    if ($locator) {
-      $element = $page->find('css', $locator);
-      if ($element === NULL) {
-        return;
-      }
-    }
-
-    $link = $element->findLink($text);
-    if ($link === NULL) {
-      return;
-    }
-
-    if (!$link->hasAttribute('href')) {
-      return;
-    }
-
-    $pattern = '/' . preg_quote($href, '/') . '/';
-    // Support for simplified wildcard using '*'.
-    $pattern = str_contains($href, '*') ? str_replace('\*', '.*', $pattern) : $pattern;
-    if (preg_match($pattern, (string) $link->getAttribute('href'))) {
-      throw new \Exception(sprintf('The link href "%s" matches the specified href "%s" but should not', $link->getAttribute('href'), $href));
-    }
   }
 
   /**
@@ -434,125 +378,6 @@ class FeatureContext extends DrupalContext {
   }
 
   /**
-   * Remove menu links by title.
-   *
-   * Fixed upstream method incorrectly throwing error on non-existing items.
-   *
-   * Provide menu link titles in the following format:
-   * | Test Menu    |
-   * | ...          |
-   *
-   * @Given no :menu_name menu_links:
-   */
-  public function menuLinksDelete(string $menu_name, TableNode $table): void {
-    foreach ($table->getColumn(0) as $title) {
-      try {
-        $menu_link = $this->loadMenuLinkByTitle($title, $menu_name);
-        if ($menu_link instanceof MenuLinkContent) {
-          $menu_link->delete();
-        }
-      }
-      catch (\Exception) {
-        continue;
-      }
-    }
-  }
-
-  /**
-   * Remove block defined by machine name.
-   *
-   * @code
-   * Given no blocks:
-   * | user_login |
-   * @endcode
-   *
-   * @Given no blocks:
-   */
-  public function blockDelete(TableNode $table): void {
-    foreach ($table->getColumn(0) as $id) {
-      try {
-        $block = \Drupal::entityTypeManager()
-          ->getStorage('block')
-          ->load($id);
-
-        if (empty($block)) {
-          throw new \Exception(sprintf('Unable to find block "%s"', $id));
-        }
-
-        $block->delete();
-      }
-      catch (\Exception) {
-        continue;
-      }
-    }
-  }
-
-  /**
-   * Remove block_content defined by info.
-   *
-   * @code
-   * Given no content blocks:
-   * | Component block |
-   * @endcode
-   *
-   * @Given no content blocks:
-   */
-  public function contentBlockDelete(TableNode $table): void {
-    foreach ($table->getColumn(0) as $info) {
-      try {
-        $entities = \Drupal::entityTypeManager()
-          ->getStorage('block_content')
-          ->loadByProperties(['info' => $info]);
-
-        if (empty($entities)) {
-          throw new \Exception(sprintf('Unable to find block_content with info "%s"', $info));
-        }
-
-        $entity = reset($entities);
-        $entity->delete();
-      }
-      catch (\Exception) {
-        continue;
-      }
-    }
-  }
-
-  /**
-   * Index a node with all Search API indices.
-   *
-   * @When I index :type :title for search
-   *
-   * @SuppressWarnings("PHPMD.StaticAccess")
-   */
-  public function searchApiIndexContent(string $type, string $title): void {
-    $nids = $this->contentLoadMultiple($type, [
-      'title' => $title,
-    ]);
-
-    if (empty($nids)) {
-      throw new \RuntimeException(sprintf('Unable to find %s page "%s"', $type, $title));
-    }
-
-    ksort($nids);
-    $nid = end($nids);
-    $node = Node::load($nid);
-
-    /** @var \Drupal\node\NodeInterface $node */
-    $translations = array_keys($node->getTranslationLanguages());
-    $get_ids = static function (string $langcode) use ($nid) : string {
-      return $nid . ':' . $langcode;
-    };
-    $index_ids = array_map($get_ids, $translations);
-    $item_id = 'entity:node/' . $nid . ':' . reset($translations);
-
-    $indexes = ContentEntity::getIndexesForEntity($node);
-    foreach ($indexes as $index) {
-      $index->trackItemsInserted('entity:node', $index_ids);
-      $index->indexSpecificItems([$item_id => $index->loadItem($item_id)]);
-    }
-  }
-
-  /**
    * Set value for WYSIWYG field.
    *
    * If used with Selenium driver, it will try to find associated WYSIWYG and
@@ -561,8 +386,8 @@ class FeatureContext extends DrupalContext {
    * @When /^(?:|I )fill in WYSIWYG "(?P<field>(?:[^"]|\\")*)" with "(?P<value>(?:[^"]|\\")*)"$/
    */
   public function wysiwygFillField(string $field, string $value): void {
-    $field = $this->wysiwygFixStepArgument($field);
-    $value = $this->wysiwygFixStepArgument($value);
+    $field = $this->fixStepArgument($field);
+    $value = $this->fixStepArgument($value);
 
     // Convert ot hyphenated machine name.
     $field = str_replace('_', '-', $field);
@@ -582,57 +407,6 @@ class FeatureContext extends DrupalContext {
           throw new Exception('Could not find the element');
         }
         ");
-  }
-
-  /**
-   * Assert element with wildcard pattern exists.
-   *
-   * An element with selector and attribute with a value exists,
-   * matching a wildcard pattern.
-   *
-   * @Then I( should) see the :selector element with a(n) :attribute attribute containing :value
-   */
-  public function elementAssertAttributeContains(string $selector, string $attribute, string $pattern): void {
-    $page = $this->getSession()->getPage();
-    $elements = $page->findAll('css', $selector);
-
-    if (empty($elements)) {
-      throw new \Exception(sprintf('The "%s" element was not found on the page.', $selector));
-    }
-
-    $attr_found = FALSE;
-    $attr_pattern_matched = FALSE;
-
-    foreach ($elements as $element) {
-      $attr = $element->getAttribute($attribute);
-      if (!empty($attr)) {
-        $attr_found = TRUE;
-        if (preg_match('/' . preg_quote($pattern, '/') . '/', $attr)) {
-          $attr_pattern_matched = TRUE;
-          break;
-        }
-      }
-    }
-
-    if (!$attr_found) {
-      throw new \Exception(sprintf('The "%s" attribute was not found on the element "%s".', $attribute, $selector));
-    }
-
-    if (!$attr_pattern_matched) {
-      throw new \Exception(sprintf('No element with "%s" attribute matching the pattern "%s" found.', $attribute, $pattern));
-    }
-  }
-
-  /**
-   * Step to run drush commands.
-   *
-   * @Given I run drush :command :arguments
-   */
-  public function assertDrushCommandWithArgument(string $command, string $arguments): void {
-    $this->drushOutput = $this->getDriver('drush')->$command($this->fixStepArgument($arguments));
-    if (!empty($this->drushOutput)) {
-      $this->drushOutput = TRUE;
-    }
   }
 
   /**
