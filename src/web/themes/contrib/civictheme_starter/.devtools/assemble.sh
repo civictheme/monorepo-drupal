@@ -149,6 +149,15 @@ fi
 info "Remove asset-packagist"
 composer --working-dir="build" config --unset repositories.1 || true
 
+# Composer refuses to resolve a package version with an open security
+# advisory. When every release of the pinned Drupal minor has one, no codebase
+# can be assembled and no test runs. This codebase is built for a test run and
+# then discarded, so resolution is allowed to pick such a version. Both keys
+# are set: "audit.block-insecure" is read by Composer 2.9 and
+# "policy.advisories.block" by later versions.
+info "Allowing versions with open security advisories in the test codebase."
+php -r "echo json_encode(array_replace_recursive(json_decode(file_get_contents('build/composer.json'), true),['config' => ['audit' => ['block-insecure' => false], 'policy' => ['advisories' => ['block' => false]]]]),JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES);" >"build/composer2.json" && mv -f "build/composer2.json" "build/composer.json"
+
 if [ -d "patches" ]; then
   info "Copying patches."
   mkdir -p "build/patches"
