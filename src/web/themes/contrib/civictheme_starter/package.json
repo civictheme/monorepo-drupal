@@ -45,7 +45,7 @@
     "uikit-install": "rm -Rf components > /dev/null 2>&1 && ([ -d \"node_modules/@civictheme/uikit/packages/sdc/components\" ] && cp -R node_modules/@civictheme/uikit/packages/sdc/components components || ([ -d \"node_modules/@civictheme/sdc/components\" ] && cp -R node_modules/@civictheme/sdc/components components || (echo \"Error: No components directory found\" && exit 1))) && rm -Rf tokens > /dev/null 2>&1 && mkdir tokens && cp node_modules/@civictheme/uikit/packages/tokens/tokens/color.json node_modules/@civictheme/uikit/packages/tokens/tokens/color.meta.json tokens/ && node build.js sdc_namespace"
   },
   "dependencies": {
-    "@civictheme/uikit": "github:civictheme/uikit#c0a59fd4fa2be8b219b358a225795245a60fbbdd",
+    "@civictheme/uikit": "github:civictheme/uikit#aba0a24d22e99ac40f7fedd75470a1093916ffaf",
     "@popperjs/core": "^2.11.8"
   },
   "devDependencies": {

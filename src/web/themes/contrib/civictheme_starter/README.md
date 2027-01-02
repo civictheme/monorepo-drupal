@@ -58,7 +58,9 @@ then on:
   value there, or with `npm run tokens:set -- <token.path> --light "#1a2b3c"`,
   and `npm run dist` builds it into `dist/<your_theme>.variables.css`.
   `npm run tokens:check` reports contrast and `npm run tokens:generate`
-  derives the palette from the three brand colours.
+  derives the palette from the three brand colours. The brand colours ship as
+  `--ct-color-brand1`, `--ct-color-brand2` and `--ct-color-brand3` for your
+  own components; the shipped components read the palette.
   `npm run tokens:ingest -- <Light.tokens.json> <Dark.tokens.json>` merges a
   Figma export of the colour variables into `tokens/color.json`.
 
@@ -122,6 +124,33 @@ vendor/bin/twig-cs-fixer
 - PHPMD config: [`phpmd.xml`](phpmd.xml)
 - Rector config: [`rector.php`](rector.php)
 - Twig CS Fixer config: [`.twig-cs-fixer.php`](.twig-cs-fixer.php)
+
+### Figma scopes
+
+`npm run dist` builds the Figma import files to `dist/tokens/figma/`. Each
+colour variable in them carries scopes. A scope decides which colour pickers
+in Figma offer the variable to the designer. Scopes affect Figma alone: the
+stylesheet is the same whatever a token's scopes are. A token takes any
+combination of these five:
+
+| Scope | Checkbox in Figma's variable dialog | Figma offers the variable for | Use it for |
+|---|---|---|---|
+| `FRAME_FILL` | Fill: Frame | The fill of a frame, which includes components and auto layout containers | Page, section and surface backgrounds |
+| `SHAPE_FILL` | Fill: Shape | The fill of a shape: rectangle, ellipse, vector, icon | Component backgrounds and icons |
+| `TEXT_FILL` | Fill: Text | The colour of a text layer | Text colours |
+| `STROKE` | Stroke | The stroke colour of any layer | Borders, dividers and outlines |
+| `EFFECT_COLOR` | Effects | The colour of an effect, such as a drop shadow | Focus rings and shadows |
+
+A token with no scopes of its own gets `SHAPE_FILL` and `TEXT_FILL`. To change
+that, add the scopes to the token's entry in `tokens/color.meta.json` and run
+`npm run dist`:
+
+```json
+"color.component.promo.ribbon-color": { "figma": { "scopes": ["FRAME_FILL", "SHAPE_FILL"] } }
+```
+
+Choose the narrowest set that fits: a border colour scoped to `STROKE` stays
+out of the text and fill pickers.
 
 ### Browsing SQLite database
 
