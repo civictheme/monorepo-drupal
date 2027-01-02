@@ -72,8 +72,4 @@ components:
     keyword_fields:
       - keywords
       - title
-colors:
-  use_color_selector: false
-  recipe: ''
-  css: ''
 optouts: {  }

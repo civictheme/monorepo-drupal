@@ -1,6 +1,7 @@
 {
   "extends": [
-    "stylelint-config-standard-scss"
+    "stylelint-config-standard-scss",
+    "@civictheme/uikit/packages/tokens/lint/stylelint-colours.cjs"
   ],
   "plugins": [
     "@stylistic/stylelint-plugin"
@@ -57,11 +58,28 @@
     "scss/at-if-no-null": null,
     "scss/comment-no-empty": null,
     "scss/comment-no-loud": true,
-    "scss/dollar-variable-pattern": ["^(root|_?ct-.+)", {"ignore": "local"}],
+    "scss/dollar-variable-pattern": [
+      "^(root|_?ct-.+)",
+      {
+        "ignore": "local"
+      }
+    ],
     "scss/at-function-parentheses-space-before": "never",
     "scss/load-partial-extension": null,
     "scss/no-global-function-names": null,
     "scss/at-function-pattern": null,
     "scss/percent-placeholder-pattern": null
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "assets/sass/layout_builder/**/*.scss"
+      ],
+      "rules": {
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null
+      }
+    }
+  ]
 }

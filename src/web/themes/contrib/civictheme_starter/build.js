@@ -20,7 +20,7 @@ import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import path from 'path'
 import { globSync } from 'node:fs'
-import { execSync, spawn } from 'child_process'
+import { execFileSync, execSync, spawn } from 'child_process'
 import * as sass from 'sass-embedded'
 
 // ----------------------------------------------------------------------------- CONFIG AND START
@@ -44,7 +44,7 @@ const config = {
   sdc_components: false,
   assets: false,
   constants: false,
-  colour_picker: false,
+  tokens: false,
   sdc_namespace: false,
 }
 
@@ -53,12 +53,14 @@ if (['cli', 'lintex', 'sdc_namespace'].indexOf(flags[0]) >= 0) {
   config[flags[0]] = true
 } else {
   const buildType = ['build', 'watch']
-  const buildWatchFlagCount = flags?.filter(f => buildType.indexOf(f) >= 0).length
+  const stepFlags = flags.filter(f => buildType.indexOf(f) < 0)
 
-  if (flags.length <= 2 && buildWatchFlagCount <= 2) {
+  if (stepFlags.length === 0) {
     // If build and/or watch, or neither: the same set as `npm run dist`.
-    config.build = buildWatchFlagCount === 0 || flags.indexOf('build') >= 0
+    config.build = flags.length === 0 || flags.indexOf('build') >= 0
     config.watch = flags.indexOf('watch') >= 0
+    config.tokens = true
+    config.sdc_components = true
     config.styles_storybook = true
     config.styles_editor = true
     config.styles_admin = true
@@ -69,7 +71,6 @@ if (['cli', 'lintex', 'sdc_namespace'].indexOf(flags[0]) >= 0) {
     config.sdc_base = true
     config.assets = true
     config.constants = true
-    config.colour_picker = true
   } else {
     // Fully configured from command line - everything disabled by default.
     flags.forEach((flag) => {
@@ -130,15 +131,14 @@ const JS_LIB_IMPORTS            = [path.join(modulePath('@popperjs/core').replac
 const JS_ASSET_IMPORTS          = [`${DIR_ASSETS_IN}/js/**/*.js`]
 const JS_LINT_EXCLUSION_HEADER  = '// phpcs:ignoreFile'
 
-// The uikit 2.x tokens stylesheet: colour custom properties generated from
-// the @civictheme/tokens package, sourced from the uikit npm package and
-// kept as a copy in components/.
-const TOKENS_CSS_FILE           = 'style.tokens.css'
-// The colour picker app (replaces the 1.x PHP Color Selector): the picker
-// page is mount-relative and requires the two packages to be served as
-// siblings named colour-picker and colour-picker-tokens.
-const DIR_COLOUR_PICKER_OUT        = `${DIR_OUT}/colour-picker`
-const DIR_COLOUR_PICKER_TOKENS_OUT = `${DIR_OUT}/colour-picker-tokens`
+// Colour tokens: tokens/color.json and tokens/color.meta.json are the source.
+// The civictheme-tokens command (shipped in the uikit package) builds the
+// colour custom properties, the resolved values and the Figma import files
+// into dist/tokens/.
+const DIR_TOKENS_IN             = fullPath('./tokens/')
+const DIR_TOKENS_OUT            = fullPath('./dist/tokens/')
+const TOKENS_CSS_FILE           = `${DIR_TOKENS_OUT}/css/variables.css`
+const TOKENS_BIN                = '@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs'
 
 const CONSTANTS_FILE_OUT        = `${DIR_OUT}/constants.json`
 const CONSTANTS_SCSS_IMPORTER   = fullPath(`./.storybook/importer.scss_variables.js`)
@@ -193,6 +193,16 @@ if (config.sdc_namespace) {
 function buildOutDirectory() {
   if (!fs.existsSync(DIR_OUT)) {
     fs.mkdirSync(DIR_OUT)
+  }
+}
+
+function buildTokens() {
+  if (config.tokens) {
+    if (!fs.existsSync(`${DIR_TOKENS_IN}/color.json`)) {
+      throw new Error(`Token file not found at ${DIR_TOKENS_IN}/color.json - run 'npm run uikit-install' in the starter kit.`)
+    }
+    execFileSync(process.execPath, [modulePath(TOKENS_BIN), 'build', '--tokens', DIR_TOKENS_IN, '--out', DIR_TOKENS_OUT], { stdio: ['ignore', 'ignore', 'inherit'] })
+    successReporter(`Saved: Colour tokens ${time()}`)
   }
 }
 
@@ -269,35 +279,6 @@ function buildStylesVariables() {
     // variables follow, matching the uikit packages' own variables builds.
     fs.writeFileSync(STYLE_VARIABLE_FILE_OUT, [loadTokensCss(), compiled.css].filter(Boolean).join('\n'), 'utf-8')
     successReporter(`Saved: Variable styles ${time()}`)
-  }
-}
-
-function buildColourPicker() {
-  if (config.colour_picker) {
-    const uikitDir = path.dirname(modulePath('@civictheme/uikit/package.json'))
-    fs.mkdirSync(DIR_COLOUR_PICKER_OUT, { recursive: true })
-    fs.mkdirSync(DIR_COLOUR_PICKER_TOKENS_OUT, { recursive: true })
-    runCommand(`rsync -a --delete --exclude stories --exclude tests --exclude skills --exclude node_modules --exclude cli.mjs --exclude README.md --exclude package.json ${uikitDir}/packages/colour-picker/ ${DIR_COLOUR_PICKER_OUT}/`)
-    runCommand(`rsync -a --delete --exclude tests --exclude node_modules --exclude figma --exclude 'resolved.*.json' --exclude README.md --exclude package.json ${uikitDir}/packages/tokens/ ${DIR_COLOUR_PICKER_TOKENS_OUT}/`)
-    // Browsers enforce a JavaScript MIME type for module scripts, and common
-    // Drupal hosting (e.g. nginx without an .mjs type mapping) serves .mjs as
-    // application/octet-stream, which blocks the picker app from booting.
-    // Ship the copies as .js, which every server maps correctly.
-    for (const dir of [DIR_COLOUR_PICKER_OUT, DIR_COLOUR_PICKER_TOKENS_OUT]) {
-      globSync('**/*.{mjs,html}', { cwd: dir }).forEach((file) => {
-        const filePath = path.join(dir, file)
-        fs.writeFileSync(filePath, fs.readFileSync(filePath, 'utf-8').replace(/\.mjs\b/g, '.js'), 'utf-8')
-        if (file.endsWith('.mjs')) {
-          fs.renameSync(filePath, filePath.replace(/\.mjs$/, '.js'))
-        }
-      })
-    }
-    // The picker probes serve-config.json to discover the CLI serve process
-    // (which backs the Generate button). The CLI writes the file when
-    // serving; ship a static stub so the embedded copy resolves it instead
-    // of logging a 404 on every theme settings page load.
-    fs.writeFileSync(`${DIR_COLOUR_PICKER_OUT}/ui/serve-config.json`, JSON.stringify({ generate: false }, null, 2), 'utf-8')
-    successReporter(`Saved: Colour picker app ${time()}`)
   }
 }
 
@@ -476,6 +457,7 @@ async function build() {
   lastTime = startTime
   try {
     buildOutDirectory()
+    buildTokens()
     buildStyles()
     buildStylesStorybook()
     buildStylesEditor()
@@ -490,7 +472,6 @@ async function build() {
     buildJavascript()
     buildJavascriptSdcBase()
     buildAssetsDirectory()
-    buildColourPicker()
     await buildConstants()
   } catch (error) {
     // Exit non-zero so CI fails, but keep watch mode running.
@@ -501,15 +482,24 @@ async function build() {
 }
 
 function watch() {
-  console.log(`Watching: ${path.relative(PATH, DIR_COMPONENTS_IN)}/`)
-  const supportedExtensions = ['scss', 'js', 'twig']
+  // Component sources, the colour token files and the theme's own Sass.
+  // Compiled component CSS (components/**/*.css) is build output and is not
+  // a trigger, or every build would start another.
+  const watched = [
+    { dir: DIR_COMPONENTS_IN, extensions: ['scss', 'js', 'twig'] },
+    { dir: DIR_TOKENS_IN, extensions: ['json'] },
+    { dir: `${DIR_ASSETS_IN}/sass`, extensions: ['scss'] },
+  ].filter(({ dir }) => fs.existsSync(dir))
   let timeout = null
-  const watcher = fs.watch(DIR_COMPONENTS_IN, { recursive: true }, (event, filename) => {
-    const ext = filename.split('.').pop()
-    if (supportedExtensions.indexOf(ext) >= 0) {
-      clearTimeout(timeout)
-      timeout = setTimeout(build, 300)
-    }
+  watched.forEach(({ dir, extensions }) => {
+    console.log(`Watching: ${path.relative(PATH, dir)}/`)
+    fs.watch(dir, { recursive: true }, (event, filename) => {
+      const ext = filename ? filename.split('.').pop() : ''
+      if (extensions.indexOf(ext) >= 0) {
+        clearTimeout(timeout)
+        timeout = setTimeout(build, 300)
+      }
+    })
   })
 }
 
@@ -602,25 +592,10 @@ function runCommand(command) {
 }
 
 function loadTokensCss() {
-  // Source the tokens stylesheet from the uikit package and keep a copy in
-  // components/ alongside the imported component sources.
-  const tokensDist = path.join(path.dirname(modulePath('@civictheme/uikit/package.json')), 'packages/tokens/dist')
-  const file = `${DIR_COMPONENTS_IN}/${TOKENS_CSS_FILE}`
-  fs.copyFileSync(path.join(tokensDist, 'css/variables.css'), file)
-  // The uikit colours story imports the resolved tokens JSON from the tokens
-  // dist; keep copies in components/ next to the story that uses them.
-  for (const resolved of ['resolved.light.json', 'resolved.dark.json']) {
-    const source = path.join(tokensDist, resolved)
-    if (fs.existsSync(source)) {
-      fs.copyFileSync(source, `${DIR_COMPONENTS_IN}/${resolved}`)
-    } else {
-      console.warn(`⚠️   Tokens JSON not found at ${source} - the colours story will not build.`)
-    }
+  if (!fs.existsSync(TOKENS_CSS_FILE)) {
+    throw new Error(`Tokens CSS not found at ${TOKENS_CSS_FILE} - run the 'tokens' build step first.`)
   }
-  if (!fs.existsSync(file)) {
-    throw new Error(`Tokens CSS not found at ${file} - colour custom properties will be missing.`)
-  }
-  return fs.readFileSync(file, 'utf-8')
+  return fs.readFileSync(TOKENS_CSS_FILE, 'utf-8')
 }
 
 function getImportsFromGlob(path, cwd) {

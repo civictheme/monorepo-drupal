@@ -245,19 +245,6 @@ civictheme_starter.settings:
               type: sequence
               sequence:
                 type: string
-    colors:
-      type: mapping
-      label: Colors
-      mapping:
-        use_color_selector:
-          label: 'Use Colour Picker'
-          type: boolean
-        recipe:
-          label: 'Colour recipe (JSON) produced by the colour picker'
-          type: string
-        css:
-          label: 'Colour overrides CSS emitted from the recipe'
-          type: string
     optouts:
       type: mapping
       label: 'Opt-out flags'

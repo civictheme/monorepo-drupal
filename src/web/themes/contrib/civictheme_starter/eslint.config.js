@@ -75,4 +75,20 @@ export default [
       'new-cap': ['error', { capIsNew: false }],
     },
   },
+
+  // Colours are defined in tokens/color.json. Component and theme scripts
+  // read them as custom properties. Stories and tests are outside this rule.
+  {
+    files: ['components/**/*.js', 'assets/js/**/*.js'],
+    ignores: ['**/*.stories.js', '**/*.stories.data.js', '**/*.test.js'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: 'Literal[value=/^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
+        message: 'Colours are defined in tokens/color.json. Read a custom property.',
+      }, {
+        selector: 'Literal[value=/^(rgb|hsl)a?\\(/]',
+        message: 'Colours are defined in tokens/color.json. Read a custom property.',
+      }],
+    },
+  },
 ];

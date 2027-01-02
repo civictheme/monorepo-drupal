@@ -45,8 +45,22 @@ provisioning functions, `ct-*` classes and the `@civictheme/uikit`
 dependency — are deliberately not part of that identity and survive, so the
 recipes and components keep working in the generated theme.
 
-After generating, build the front end (this re-imports the UI Kit components
-under your theme's component namespace):
+Run `npm install` in the starterkit before generating: its `components/` and
+`tokens/` directories are copies from the pinned UI Kit, made on install, and
+generation stops when either is absent.
+
+The generated theme receives both directories and tracks them in git from
+then on:
+
+- `components/`: every component's Twig, Sass, JavaScript and compiled CSS,
+  under your theme's component namespace.
+- `tokens/color.json` and `tokens/color.meta.json`: every colour. Edit a
+  value there, or with `npm run tokens:set -- <token.path> --light "#1a2b3c"`,
+  and `npm run dist` builds it into `dist/<your_theme>.variables.css`.
+  `npm run tokens:check` reports contrast and `npm run tokens:generate`
+  derives the palette from the three brand colours.
+
+After generating, build the front end:
 
 ```bash
 cd themes/custom/your_theme && npm install
@@ -56,12 +70,16 @@ Then enable the theme and apply the content model recipes from the kit —
 see `recipes/README.md` in the starterkit.
 
 **Your theme, your responsibility**: the generated theme belongs to your
-site. Components update through the `@civictheme/uikit` npm dependency
-(`npm run uikit-install`); PHP-side improvements in the kit are adopted by
-regenerating and porting your changes. There is no update hook path for
-generated themes.
+site. Its components and colours are edited in place; the `@civictheme/uikit`
+npm dependency supplies the `civictheme-tokens` build command and nothing
+else. Improvements in the kit or the UI Kit are adopted by regenerating and
+porting your changes. There is no update hook path for generated themes.
 
 ### Installing the kit directly
+
+The kit follows the UI Kit: `npm install` copies `components/` and `tokens/`
+from the pinned commit, both are ignored by git, and `ahoy bump-uikit` moves
+the pin. A component or colour change for the kit is made in the UI Kit.
 
 The kit is a working theme and can be enabled as-is — this is how the demo
 and CI run it. Site builds should generate their own theme instead.

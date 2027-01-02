@@ -25,21 +25,26 @@
   "scripts": {
     "add-lint-exclusions": "node build.js lintex",
     "build": "npm run dist && storybook build && npm run add-lint-exclusions",
-    "dist": "node build.js build styles_theme styles_storybook styles_editor styles_admin styles_layout styles_variables styles_stories sdc_base assets constants colour_picker",
+    "dist": "node build.js build tokens styles_theme styles_storybook styles_editor styles_admin styles_layout styles_variables styles_stories sdc_base sdc_components assets constants && npm run tokens:validate",
     "dist:dev": "npm run dist",
-    "dist:watch": "node build.js build styles_theme styles_storybook styles_editor styles_admin styles_layout styles_variables styles_stories sdc_base assets constants colour_picker watch",
-    "lint": "eslint ./components ./.storybook && stylelint '{components,assets/sass}/**/*.scss'",
-    "lint-fix": "eslint ./components ./.storybook --fix && stylelint 'components/**/*.scss' --fix",
+    "dist:watch": "node build.js build tokens styles_theme styles_storybook styles_editor styles_admin styles_layout styles_variables styles_stories sdc_base sdc_components assets constants watch",
+    "lint": "eslint ./components ./assets/js ./.storybook && stylelint '{components,assets/sass}/**/*.scss'",
+    "lint-fix": "eslint ./components ./assets/js ./.storybook --fix && stylelint '{components,assets/sass}/**/*.scss' --fix",
     "postinstall": "npm run uikit-install && npm run build",
-    "reset": "rm -rf node_modules > /dev/null; rm -rf components > /dev/null",
+    "reset": "rm -rf node_modules > /dev/null; rm -rf components tokens > /dev/null",
     "storybook": "storybook dev -p 6007",
     "storybook-build": "npm run dist && storybook build",
     "storybook-dev": "npm run dist && node build.js cli \"dist:watch\" \"storybook\"",
-    "uikit-clean-install": "rm -Rf components > /dev/null 2>&1 && rm -Rf node_modules/@civictheme > /dev/null 2>&1 && npm install && npm run uikit-install",
-    "uikit-install": "rm -Rf components > /dev/null 2>&1 && ([ -d \"node_modules/@civictheme/uikit/packages/sdc/components\" ] && cp -R node_modules/@civictheme/uikit/packages/sdc/components components || ([ -d \"node_modules/@civictheme/sdc/components\" ] && cp -R node_modules/@civictheme/sdc/components components || (echo \"Error: No components directory found\" && exit 1))) && node build.js sdc_namespace"
+    "tokens:build": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs build --out dist/tokens",
+    "tokens:check": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs check",
+    "tokens:generate": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs generate",
+    "tokens:set": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs set",
+    "tokens:validate": "node node_modules/@civictheme/uikit/packages/tokens/bin/civictheme-tokens.mjs validate --variables dist/civictheme_starter.variables.css --css dist --css components",
+    "uikit-clean-install": "rm -Rf components tokens > /dev/null 2>&1 && rm -Rf node_modules/@civictheme > /dev/null 2>&1 && npm install && npm run uikit-install",
+    "uikit-install": "rm -Rf components > /dev/null 2>&1 && ([ -d \"node_modules/@civictheme/uikit/packages/sdc/components\" ] && cp -R node_modules/@civictheme/uikit/packages/sdc/components components || ([ -d \"node_modules/@civictheme/sdc/components\" ] && cp -R node_modules/@civictheme/sdc/components components || (echo \"Error: No components directory found\" && exit 1))) && rm -Rf tokens > /dev/null 2>&1 && mkdir tokens && cp node_modules/@civictheme/uikit/packages/tokens/tokens/color.json node_modules/@civictheme/uikit/packages/tokens/tokens/color.meta.json tokens/ && node build.js sdc_namespace"
   },
   "dependencies": {
-    "@civictheme/uikit": "github:civictheme/uikit#2965f68e6ecb0d0efeb61aa8ecbd327c2adcf96d",
+    "@civictheme/uikit": "github:civictheme/uikit#4ab05feca6d86170b27ff9816ca166eb0c78e9d7",
     "@popperjs/core": "^2.11.8"
   },
   "devDependencies": {

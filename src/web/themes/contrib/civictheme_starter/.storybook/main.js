@@ -1,16 +1,12 @@
 // phpcs:ignoreFile
-import { createRequire } from 'node:module';
 import path from 'node:path';
 
-const require = createRequire(import.meta.url);
-
-// The uikit colours story imports the tokens dist through a repo-relative
-// path that only exists in the uikit monorepo. Point it at the copy shipped
-// inside the @civictheme/uikit package.
-const uikitDir = path.dirname(require.resolve('@civictheme/uikit/package.json'));
+// The uikit colours story imports the resolved token values through a
+// repo-relative path that only exists in the uikit monorepo. Point it at the
+// values this theme builds from its own tokens/color.json.
 const tokensDistAlias = {
   find: /^(\.\.\/)+tokens\/dist\/(resolved\.(?:light|dark)\.json)$/,
-  replacement: `${uikitDir}/packages/tokens/dist/$2`,
+  replacement: `${path.resolve(import.meta.dirname, '../dist/tokens')}/$2`,
 };
 
 const config = {
