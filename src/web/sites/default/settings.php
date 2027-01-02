@@ -30,6 +30,7 @@ declare(strict_types=1);
  */
 
 use Drupal\Core\Installer\InstallerKernel;
+use Pdo\Mysql;
 
 ////////////////////////////////////////////////////////////////////////////////
 ///                       ENVIRONMENT CONSTANTS                              ///
@@ -123,13 +124,13 @@ $rds_cert = '/opt/rds-ca-certs/rds-ca-cert-bundle.pem';
 if (getenv('DB_TLS_ENABLED') === '0') {
   // Local dev with MySQL 8 — explicitly disable TLS so the client doesn't
   // reject the server's self-signed cert.
-  $pdo_options[PDO::MYSQL_ATTR_SSL_CA] = '';
-  $pdo_options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = FALSE;
+  $pdo_options[Mysql::ATTR_SSL_CA] = '';
+  $pdo_options[Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = FALSE;
 }
 elseif (file_exists($rds_cert)) {
   // Production with RDS — verify against the bundled CA.
-  $pdo_options[PDO::MYSQL_ATTR_SSL_CA] = $rds_cert;
-  $pdo_options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = TRUE;
+  $pdo_options[Mysql::ATTR_SSL_CA] = $rds_cert;
+  $pdo_options[Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = TRUE;
 }
 
 $databases['default']['default'] = [

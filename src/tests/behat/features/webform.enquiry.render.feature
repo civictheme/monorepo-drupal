@@ -1,11 +1,10 @@
 @p0 @civictheme @webform
 Feature: Webform render
 
-  @api
   Scenario: Form inputs are correctly validated
     Given I am an anonymous user
     When I visit "/enquiry"
-    Then I press the "Send" button
+    Then I press "Send"
     And I should see "Your first name is required."
     And I should see "Last name field is required."
     And I should see "Phone number field is required."
@@ -16,10 +15,9 @@ Feature: Webform render
     And I fill in "edit-enquiry" with "[TEST] Message"
     And I fill in "Phone number" with "111111111"
     And I fill in "email" with "test"
-    And I press the "Send" button
+    And I press "Send"
     And I should see "The email address test is not valid."
 
-  @api
   Scenario: Contact webform can be filled in and submitted correctly and form label, selectors, id are present
     Given I am an anonymous user
     When I visit "/enquiry"
@@ -28,7 +26,7 @@ Feature: Webform render
     And I fill in "email" with "test@email.com"
     And I fill in "Phone number" with "111111111"
     And I fill in "edit-enquiry" with "[TEST] Message"
-    And I select the radio button "Telephone"
-    And I check the box "edit-subscribe-to-list-all"
-    And I press the "Send" button
+    And I choose the radio button "Telephone"
+    And I check "edit-subscribe-to-list-all"
+    And I press "Send"
     And I should see "New submission added to Enquiry."

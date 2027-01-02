@@ -2,10 +2,10 @@
 # ARG declared before any FROM is global, one declared after belongs to that
 # stage only.
 #
-# PHP_VERSION: 8.4 for the deployed (Drupal 11) image; the local govcms stack
-# builds with 8.3 to match the GovCMS platform PHP (see docker-compose.yml).
+# PHP_VERSION: 8.5 for the deployed (Drupal 11) image; the local govcms stack
+# builds with the same version (see docker-compose.yml).
 # NODE_VERSION: matches the theme's package.json engines (node >= 22).
-ARG PHP_VERSION=8.4
+ARG PHP_VERSION=8.5
 ARG NODE_VERSION=22
 
 # ─────────────────────────────────────────────────────────────────────────────

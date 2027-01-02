@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal;
 
+use Pdo\Mysql;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -34,8 +35,8 @@ class DatabaseSettingsTest extends SettingsTestCase {
     // a bare host).
     if (!isset($vars['DB_TLS_ENABLED']) && file_exists(self::RDS_CERT_PATH)) {
       $expected['default']['default']['pdo'] = [
-        \PDO::MYSQL_ATTR_SSL_CA => self::RDS_CERT_PATH,
-        \PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => TRUE,
+        Mysql::ATTR_SSL_CA => self::RDS_CERT_PATH,
+        Mysql::ATTR_SSL_VERIFY_SERVER_CERT => TRUE,
       ];
     }
 
@@ -117,8 +118,8 @@ class DatabaseSettingsTest extends SettingsTestCase {
               'charset' => 'utf8mb4',
               'collation' => 'utf8mb4_general_ci',
               'pdo' => [
-                \PDO::MYSQL_ATTR_SSL_CA => '',
-                \PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => FALSE,
+                Mysql::ATTR_SSL_CA => '',
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => FALSE,
               ],
             ],
           ],

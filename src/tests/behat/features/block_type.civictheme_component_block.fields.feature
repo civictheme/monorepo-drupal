@@ -1,9 +1,8 @@
 @p1 @civictheme @block_type @block_civictheme_component_block
 Feature: Component block fields
 
-  @api
   Scenario: Fields appear as expected
-    Given I am logged in as a user with the "Site Administrator" role
+    Given I am logged in as a user with the role "Site Administrator"
     When I go to "block/add/civictheme_component_block"
     And I should see an ".field--name-field-c-b-components" element
     And I should see an "input[value='Add Accordion']" element

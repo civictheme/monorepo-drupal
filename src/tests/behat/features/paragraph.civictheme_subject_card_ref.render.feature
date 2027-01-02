@@ -2,36 +2,35 @@
 Feature: Subject reference card render
 
   Background:
-    Given managed file:
+    Given the following managed files exist:
       | filename       | uri                                     | path           |
       | test_image.jpg | public://civictheme_test/test_image.jpg | test_image.jpg |
 
-    And "civictheme_image" media:
+    And the following "civictheme_image" media exist:
       | name           | field_c_m_image | moderation_state |
-      | [TEST] Image 1 | test_image.jpg  | published        |
+      | [TEST] Image 1 | public://civictheme_test/test_image.jpg | published        |
 
-    And "civictheme_page" content:
+    And the following "civictheme_page" content exists:
       | title                      | status | field_c_n_summary | field_c_n_thumbnail | moderation_state |
       | [TEST] Page with container | 1      |                   |                     | published        |
       | [TEST] Referenced Page 1   | 1      | Summary 1         | [TEST] Image 1      | published        |
       | [TEST] Referenced Page 2   | 1      | Summary 2         | [TEST] Image 1      | published        |
 
-  @api
   Scenario: Anonymous user can view Subject reference card
     Given I am an anonymous user
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page with container" has "civictheme_manual_list" paragraph:
+    And the following fields for the "civictheme_manual_list" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page with container" in the field "title":
       | field_c_p_title             | [TEST] Reference cards container |
       | field_c_p_list_column_count | 3                                |
       | field_c_p_list_fill_width   | 0                                |
-    And "field_c_p_list_items" in "civictheme_manual_list" "paragraph" with "field_c_p_title" of "[TEST] Reference cards container" has "civictheme_subject_card_ref" paragraph:
+    And the following fields for the "civictheme_subject_card_ref" paragraph exist in the field "field_c_p_list_items" within the "civictheme_manual_list" "paragraph" entity with the value "[TEST] Reference cards container" in the field "field_c_p_title":
       | field_c_p_reference | [TEST] Referenced Page 1 |
       | field_c_p_theme     | light                    |
-    And "field_c_p_list_items" in "civictheme_manual_list" "paragraph" with "field_c_p_title" of "[TEST] Reference cards container" has "civictheme_subject_card_ref" paragraph:
+    And the following fields for the "civictheme_subject_card_ref" paragraph exist in the field "field_c_p_list_items" within the "civictheme_manual_list" "paragraph" entity with the value "[TEST] Reference cards container" in the field "field_c_p_title":
       | field_c_p_reference | [TEST] Referenced Page 2 |
       | field_c_p_theme     | dark                     |
 
-    When I visit "civictheme_page" "[TEST] Page with container"
-    And I should see the text "[TEST] Reference cards container"
+    When I visit the "civictheme_page" content page with the title "[TEST] Page with container"
+    And I should see "[TEST] Reference cards container"
     And I should see 1 ".ct-list" elements
     And I should see 2 ".ct-subject-card" elements
     And I should see 1 ".ct-subject-card.ct-theme-light" elements
@@ -40,5 +39,5 @@ Feature: Subject reference card render
     And I should see 2 ".ct-subject-card__image" elements
     And I should see 2 ".ct-subject-card__title" elements
     And I should see 2 ".ct-subject-card__title-link" elements
-    And I should see the text "[TEST] Referenced Page 1"
-    And I should see the text "[TEST] Referenced Page 2"
+    And I should see "[TEST] Referenced Page 1"
+    And I should see "[TEST] Referenced Page 2"

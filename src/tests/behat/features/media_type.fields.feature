@@ -2,9 +2,8 @@
 Feature: Media tags field
 
   Background:
-    Given I am logged in as a user with the "Site Administrator" role
+    Given I am logged in as a user with the role "Site Administrator"
 
-  @api
   Scenario Outline: Fields appear as expected
     When I go to "media/add/<media_type>"
     Then I should see an "[name='name[0][value]']" element

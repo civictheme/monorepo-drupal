@@ -3,76 +3,75 @@ Feature: Content links processing
 
   Background:
 
-  @api
   Scenario: Links in content have correct classes assigned.
-    Given "civictheme_page" content:
+    Given the following "civictheme_page" content exists:
       | title         | status | moderation_state |
       | [TEST] Page 1 | 1      | published        |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="/internal-relative-light-link">Internal relative light link</a> |
       | field_c_p_content:format | civictheme_rich_text                                                     |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="http://app/internal-absolute-light-link">Internal absolute light link</a> |
       | field_c_p_content:format | civictheme_rich_text                                                                      |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="http://example.com/external-light-link">External light link</a> |
       | field_c_p_content:format | civictheme_rich_text                                                     |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="http://exampleoverridden.com/external-light-link">External light link from overridden domain</a> |
       | field_c_p_content:format | civictheme_rich_text                                                                                      |
 
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="/internal-relative-dark-link">Internal relative dark link</a> |
       | field_c_p_content:format | civictheme_rich_text                                                   |
       | field_c_p_theme          | dark                                                                   |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="http://app/internal-absolute-dark-link">Internal absolute dark link</a> |
       | field_c_p_content:format | civictheme_rich_text                                                                    |
       | field_c_p_theme          | dark                                                                                    |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="http://example.com/external-dark-link">External dark link</a> |
       | field_c_p_content:format | civictheme_rich_text                                                   |
       | field_c_p_theme          | dark                                                                   |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="http://exampleoverridden.com/external-dark-link">External dark link from overridden domain</a> |
       | field_c_p_content:format | civictheme_rich_text                                                                                    |
       | field_c_p_theme          | dark                                                                                                    |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="///C:/Users/civictheme/invalid">Invalid link</a> |
       | field_c_p_content:format | civictheme_rich_text                                      |
       | field_c_p_theme          | dark                                                      |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="tel:123412341234">Telephone link</a> |
       | field_c_p_content:format | civictheme_rich_text                          |
       | field_c_p_theme          | dark                                          |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="no-slash">Telephone link</a> |
       | field_c_p_content:format | civictheme_rich_text                  |
       | field_c_p_theme          | dark                                  |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | <a href="mailto:test@example.com">Telephone link</a> |
       | field_c_p_content:format | civictheme_rich_text                                 |
       | field_c_p_theme          | dark                                                 |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | person@test.com      |
       | field_c_p_content:format | civictheme_rich_text |
       | field_c_p_theme          | dark                 |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | http://www.test-link.com |
       | field_c_p_content:format | civictheme_rich_text     |
       | field_c_p_theme          | dark                     |
-    And "field_c_n_components" in "civictheme_page" "node" with "title" of "[TEST] Page 1" has "civictheme_content" paragraph:
+    And the following fields for the "civictheme_content" paragraph exist in the field "field_c_n_components" within the "civictheme_page" "node" entity with the value "[TEST] Page 1" in the field "title":
       | field_c_p_content:value  | person@test.com      |
       | field_c_p_content:format | civictheme_rich_text |
 
-    And I am logged in as a user with the "Site Administrator" role
+    And I am logged in as a user with the role "Site Administrator"
     And I visit current theme settings page
-    And I check the box "Open links in a new window"
+    And I check "Open links in a new window"
     And I fill in "Override external link domains" with "http://exampleoverridden.com"
     And I press "Save configuration"
     And the "Open links in a new window" checkbox should be checked
 
-    When I visit "civictheme_page" "[TEST] Page 1"
+    When I visit the "civictheme_page" content page with the title "[TEST] Page 1"
 
     # Links are styled by the content component, so no link classes are added.
     Then I should not see an ".ct-basic-content a.ct-content-link" element
@@ -122,7 +121,7 @@ Feature: Content links processing
     # Test with filter_url disabled - URLs and emails should not be converted to links.
     When I disable "filter_url" filter on "civictheme_rich_text"
     And the cache has been cleared
-    And I visit "civictheme_page" "[TEST] Page 1"
+    And I visit the "civictheme_page" content page with the title "[TEST] Page 1"
     Then I should not see an ".ct-basic-content a[href='http://www.test-link.com']" element
     And I should not see an ".ct-basic-content a[href='mailto:person@test.com']" element
 
@@ -132,13 +131,13 @@ Feature: Content links processing
     And the cache has been cleared
     And I add "components.link" optout to theme settings
     And the cache has been cleared
-    And I visit "civictheme_page" "[TEST] Page 1"
+    And I visit the "civictheme_page" content page with the title "[TEST] Page 1"
     Then I should see an ".ct-basic-content a[href='http://www.test-link.com']" element
     And I should see an ".ct-basic-content a[href='mailto:person@test.com']" element
     # Remove components.link optout - URLs and emails should be converted to links and processed.
     When I remove "components.link" optout from theme settings
     And the cache has been cleared
-    And I visit "civictheme_page" "[TEST] Page 1"
+    And I visit the "civictheme_page" content page with the title "[TEST] Page 1"
     Then I should see an ".ct-basic-content.ct-theme-dark a[href='http://www.test-link.com'][target='_blank']" element
     And I should see an ".ct-basic-content.ct-theme-dark a[href='http://www.test-link.com'] .ct-text-no-wrap svg.ct-basic-content__external-icon" element
     And I should see an ".ct-basic-content.ct-theme-dark a[href='mailto:person@test.com']" element
