@@ -27,7 +27,7 @@ const __dirname = path.dirname(__filename);
 // Define paths relative to the root of the project
 const ROOT_DIR = path.resolve(__dirname, '../..');
 const ROOT_PACKAGE_JSON = path.join(ROOT_DIR, 'package.json');
-const THEME_PACKAGE_JSON = path.join(ROOT_DIR, 'web/themes/contrib/civictheme_starter/package.json');
+const THEME_PACKAGE_JSON = path.join(ROOT_DIR, 'src/web/themes/contrib/civictheme_starter/package.json');
 
 // GitHub repository information
 const GITHUB_API_URL = 'https://api.github.com/repos/civictheme/uikit/branches';
@@ -304,41 +304,10 @@ async function updatePackageJsonFiles(uikitVersion, commitHash = null, installTy
       console.log(`Theme package.json not found at ${THEME_PACKAGE_JSON}, skipping`);
     }
 
-    // If we have a commit hash, ensure the package-lock.json files are updated too
-    if (commitHash) {
-      try {
-        console.log('Updating package-lock.json files with latest commit hash...');
-
-        // Update root package-lock.json if it exists
-        const rootPackageLockPath = path.join(ROOT_DIR, 'package-lock.json');
-        try {
-          await fs.access(rootPackageLockPath);
-          console.log(`Updating ${rootPackageLockPath} with commit hash ${commitHash.substring(0, 8)}...`);
-
-          // We'll use sed-like pattern replacement via execSync
-          execSync(`sed -i 's|civictheme/uikit#[a-f0-9]\\{40\\}|civictheme/uikit#${commitHash}|g' ${rootPackageLockPath}`);
-          execSync(`sed -i 's|git+ssh://git@github.com/civictheme/uikit.git#[a-f0-9]\\{40\\}|git+ssh://git@github.com/civictheme/uikit.git#${commitHash}|g' ${rootPackageLockPath}`);
-        } catch (error) {
-          console.log(`Root package-lock.json not found or couldn't be updated, will be created during npm install`);
-        }
-
-        // Update theme package-lock.json if it exists
-        const themePackageLockPath = path.join(ROOT_DIR, 'web/themes/contrib/civictheme_starter/package-lock.json');
-        try {
-          await fs.access(themePackageLockPath);
-          console.log(`Updating ${themePackageLockPath} with commit hash ${commitHash.substring(0, 8)}...`);
-
-          execSync(`sed -i 's|civictheme/uikit#[a-f0-9]\\{40\\}|civictheme/uikit#${commitHash}|g' ${themePackageLockPath}`);
-          execSync(`sed -i 's|git+ssh://git@github.com/civictheme/uikit.git#[a-f0-9]\\{40\\}|git+ssh://git@github.com/civictheme/uikit.git#${commitHash}|g' ${themePackageLockPath}`);
-        } catch (error) {
-          console.log(`Theme package-lock.json not found or couldn't be updated, will be created during npm install`);
-        }
-      } catch (error) {
-        console.error('Error updating package-lock.json files:', error.message);
-        // Not throwing here as this is an enhancement, and we want to continue with npm install
-        console.log('Continuing with installation...');
-      }
-    }
+    // The lock files are left to `npm install`, which re-resolves the git
+    // dependency when package.json states a new commit. Swapping the hash in
+    // a lock file by hand leaves the old integrity value there, and npm then
+    // installs the previous commit's cached content.
   } catch (error) {
     console.error('Error updating package.json files:', error.message);
     throw error;

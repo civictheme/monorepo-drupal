@@ -14,10 +14,11 @@ use function Symfony\Component\String\u;
  * Core's generate-theme edits and renames only visible files: its edit and
  * rename finders skip dot files, so .storybook/*, .ahoy.yml and friends would
  * keep the kit identity. Its ignore globs also cannot match dot-leading
- * entries nested under ignored directories (components/x/.gitkeep), so build
+ * entries nested under ignored directories (dist/x/.gitkeep), so build
  * output can partially leak into the generated theme. This post-processor
  * applies the same rename patterns core uses to every remaining file,
- * including dot files, and removes build-output leftovers.
+ * including dot files, removes build-output leftovers, and ejects the
+ * components and colour tokens so the generated theme tracks them.
  *
  * This file itself never ships into generated themes: it is part of core's
  * default starterkit ignore list, restated in the kit's starterkit.yml.
@@ -41,9 +42,11 @@ final class StarterKit implements StarterKitInterface {
     // Build-output and kit-only trees whose dot-leading entries escape the
     // starterkit ignore globs. The nested canvas kit generates separately and
     // never ships inside a generated main theme.
-    foreach (['build', 'components', 'dist', 'node_modules', 'storybook-static', '.logs', 'civictheme_canvas_starter'] as $directory) {
+    foreach (['build', 'dist', 'node_modules', 'storybook-static', '.logs', 'civictheme_canvas_starter'] as $directory) {
       self::removeDirectory($working_dir . '/' . $directory);
     }
+
+    self::eject($working_dir);
 
     $old = array_values(self::namePatterns(self::MACHINE_NAME, self::LABEL));
     $new = array_values(self::namePatterns($machine_name, $theme_name));
@@ -84,6 +87,42 @@ final class StarterKit implements StarterKitInterface {
       if ($renamed !== $filename) {
         rename($path, $file->getPath() . '/' . $renamed);
       }
+    }
+  }
+
+  /**
+   * Turns the copied kit into a theme that tracks its own components.
+   *
+   * The kit ignores components/ and tokens/ in git and copies them from the
+   * UI Kit package on every install. A generated theme commits both and
+   * edits them in place, so the ignore rules and the copy scripts go.
+   *
+   * @param string $working_dir
+   *   The directory of the theme being generated.
+   */
+  protected static function eject(string $working_dir): void {
+    // In the kit both are copies from the pinned UI Kit, made on install, so
+    // generation needs an installed kit.
+    foreach (['components', 'tokens/color.json', 'tokens/color.meta.json'] as $path) {
+      if (!file_exists($working_dir . '/' . $path)) {
+        throw new \RuntimeException(sprintf('The starterkit has no %s. Run "npm install" in the %s theme before generating a theme from it.', $path, self::MACHINE_NAME));
+      }
+    }
+
+    $gitignore = $working_dir . '/.gitignore';
+    if (is_file($gitignore)) {
+      $lines = explode("\n", (string) file_get_contents($gitignore));
+      $lines = array_filter($lines, static fn (string $line): bool => !in_array(trim($line), ['/components', '/tokens'], TRUE));
+      file_put_contents($gitignore, implode("\n", $lines));
+    }
+
+    $package = $working_dir . '/package.json';
+    if (is_file($package)) {
+      $data = json_decode((string) file_get_contents($package), TRUE, 512, JSON_THROW_ON_ERROR);
+      unset($data['scripts']['uikit-install'], $data['scripts']['uikit-clean-install']);
+      $data['scripts']['postinstall'] = 'npm run build';
+      $data['scripts']['reset'] = 'rm -rf node_modules > /dev/null';
+      file_put_contents($package, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n");
     }
   }
 

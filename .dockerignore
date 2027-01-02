@@ -81,6 +81,7 @@ src/web/themes/contrib/*
 # of the context and the layer cache honest.
 src/web/themes/contrib/civictheme_starter/storybook-static
 src/web/themes/contrib/civictheme_starter/components
+src/web/themes/contrib/civictheme_starter/tokens
 src/web/themes/contrib/civictheme_starter/dist
 src/drush/Commands/contrib
 src/recipes/contrib

@@ -94,18 +94,18 @@ commands:
       rm -Rf .logs > /dev/null || true
 
   bump-uikit:
-    usage: Bumps the CivicTheme uikit to the latest commit on the main branch.
+    usage: Bumps the CivicTheme UI Kit to the latest commit on a branch (default 2.x). Run from the theme directory.
     cmd: |
-      export LATEST_UIKIT_HASH=$(curl -s https://api.github.com/repos/civictheme/uikit/commits/main | jq -r .sha)
-      sed -i 's|civictheme/uikit#[a-f0-9]\{40\}|civictheme/uikit#'$LATEST_UIKIT_HASH'|' package.json
-      sed -i 's|git+ssh://git@github.com/civictheme/uikit.git#[a-f0-9]\{40\}|git+ssh://git@github.com/civictheme/uikit.git#'$LATEST_UIKIT_HASH'%7C' package-lock.json
-      npm install
-      pushd web/themes/contrib/civictheme_starter/
-      sed -i 's|civictheme/uikit#[a-f0-9]\{40\}|civictheme/uikit#'$LATEST_UIKIT_HASH'|' package.json
-      sed -i 's|civictheme/uikit#[a-f0-9]\{40\}|civictheme/uikit#'$LATEST_UIKIT_HASH'|' package-lock.json
-      npm install
-      popd
-      echo "Bumped to latest commit on uikit#main https://github.com/civictheme/uikit/commit/${LATEST_UIKIT_HASH}"
+      set -e
+      UIKIT_BRANCH="${1:-2.x}"
+      LATEST_UIKIT_HASH=$(curl -s "https://api.github.com/repos/civictheme/uikit/commits/${UIKIT_BRANCH}" | jq -r .sha)
+      [ "${#LATEST_UIKIT_HASH}" = "40" ] || { echo "Could not read the latest commit of uikit#${UIKIT_BRANCH}."; exit 1; }
+      # npm install re-resolves the git dependency and its integrity value.
+      # Swapping the hash in package-lock.json by hand installs the previous
+      # commit's cached content. The postinstall script then copies the new
+      # components and colour tokens and rebuilds.
+      npm install "@civictheme/uikit@github:civictheme/uikit#${LATEST_UIKIT_HASH}"
+      echo "Bumped to the latest commit on uikit#${UIKIT_BRANCH} https://github.com/civictheme/uikit/commit/${LATEST_UIKIT_HASH}"
 
 # Override entrypoint to alter default behaviour of Ahoy.
 entrypoint:

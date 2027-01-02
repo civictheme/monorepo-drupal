@@ -23,12 +23,15 @@ ignore:
   - '/src/StarterKit.php'
   - '/*.starterkit.yml'
   # Build output and dependencies: `npm install` in the generated theme
-  # rebuilds components/ and dist/ under the generated machine name.
-  # Generate from a clean checkout - dot-leading entries nested under these
-  # directories (e.g. node_modules/.bin) escape the glob exclusion.
+  # rebuilds dist/ under the generated machine name. Dot-leading entries
+  # nested under these directories (e.g. node_modules/.bin) escape the glob
+  # exclusion; src/StarterKit.php removes what is left.
+  #
+  # components/ and tokens/ are not listed: the generated theme receives
+  # both and tracks them from then on. In this kit they are copies from the
+  # pinned UI Kit, so run `npm install` here before generating.
   - '/node_modules/**'
   - '/dist/**'
-  - '/components/**'
   - '/storybook-static/**'
   # Kit-only development and CI tooling.
   - '/build/**'

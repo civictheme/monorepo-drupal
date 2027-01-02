@@ -65,12 +65,22 @@ generated_pascal="${GENERATED_LABEL// /}"
 # naming-contract breach.
 old_patterns='civictheme_starter|civicthemeStarter|CivicthemeStarter|Civictheme_starter|CivicTheme Starter|civicThemeStarter|CivicThemeStarter'
 
+info "Installing the kit's components and colour tokens."
+# components/ and tokens/ are copies from the pinned UI Kit, made on install
+# and ignored by git. Generation ejects both into the generated theme, so the
+# kit must be installed first. --ignore-scripts skips the Storybook build.
+if [ ! -d components ] || [ ! -f tokens/color.json ]; then
+  npm ci --no-audit --no-fund --ignore-scripts
+  npm run uikit-install
+fi
+pass "Kit components and tokens are in place."
+
 info "Replacing the symlinked extension with a real copy."
 # assemble.sh symlinks the extension's top-level entries into the build;
 # generate-theme's file mirroring does not follow directory symlinks, so the
 # kit must be a real tree. Build artifacts are left out the way a published
-# kit would ship (dist/ and components/ stay in to prove the starterkit
-# ignore globs drop them).
+# kit would ship (dist/ stays in to prove the starterkit ignore globs drop
+# it).
 rm -rf "${kit_dir}"
 mkdir -p "${kit_dir}"
 rsync -a --exclude=/build --exclude=/.git --exclude=/node_modules --exclude=/storybook-static --exclude=/.logs ./ "${kit_dir}/"
@@ -134,15 +144,29 @@ done
 pass "API surface unchanged."
 
 info "Asserting ignored trees stayed behind."
-for path in recipes tests dist components .devtools; do
+for path in recipes tests dist .devtools; do
   [ ! -e "${gen_dir}/${path}" ] || { fail "Ignored path ${path} leaked into the generated theme."; exit 1; }
 done
 [ ! -f "${gen_dir}/${GENERATED_NAME}.starterkit.yml" ] || { fail "starterkit.yml leaked into the generated theme."; exit 1; }
 pass "Ignored trees stayed behind."
 
+info "Asserting the generated theme is the owner of its components and colour tokens."
+[ -f "${gen_dir}/components/01-atoms/button/button.twig" ] || { fail "components/ was not ejected into the generated theme."; exit 1; }
+[ -f "${gen_dir}/tokens/color.json" ] || { fail "tokens/color.json was not ejected into the generated theme."; exit 1; }
+[ -f "${gen_dir}/tokens/color.meta.json" ] || { fail "tokens/color.meta.json was not ejected into the generated theme."; exit 1; }
+if grep -qE '^/(components|tokens)$' "${gen_dir}/.gitignore"; then
+  fail "The generated theme still ignores components/ or tokens/ in git."
+  exit 1
+fi
+if grep -q 'uikit-install' "${gen_dir}/package.json"; then
+  fail "The generated theme still copies components from the UI Kit on install."
+  exit 1
+fi
+pass "Components and colour tokens are ejected."
+
 info "Building front-end in the generated theme."
-# npm ci runs the postinstall script: uikit-install rewrites the component
-# namespace to the generated machine name, then the full build produces dist.
+# npm ci runs the postinstall script: the full build compiles the ejected
+# components and colour tokens into dist under the generated machine name.
 (cd "${gen_dir}" && npm ci --no-audit --no-fund)
 [ -f "${gen_dir}/dist/${GENERATED_NAME}.base.css" ] || { fail "dist did not build under the generated name."; exit 1; }
 [ -f "${gen_dir}/dist/${GENERATED_NAME}.theme.css" ] || { fail "dist did not build under the generated name."; exit 1; }
@@ -165,6 +189,35 @@ if [ -n "${stale_loader_ns}" ]; then
   exit 1
 fi
 pass "Front-end built under the generated name."
+
+info "Asserting a rebuild leaves the theme's own files unchanged."
+# The first install adds lint-exclusion headers to component scripts, so the
+# snapshot is taken after it. From then on a build changes only ignored
+# output. Each step exits on failure itself: errexit is off inside a
+# subshell that is the left side of ||.
+(
+  cd "${gen_dir}" || exit 1
+  git init -q || exit 1
+  git add -A || exit 1
+  git -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false commit -q -m "Generated theme." || exit 1
+  npm run dist >/dev/null || exit 1
+  changed="$(git status --porcelain)"
+  [ -z "${changed}" ] || { echo "${changed}"; exit 1; }
+) || { fail "A rebuild changed tracked files in the generated theme."; exit 1; }
+pass "A rebuild leaves tracked files unchanged."
+
+info "Asserting a colour edit in the theme's token file reaches the stylesheet."
+(
+  cd "${gen_dir}" || exit 1
+  npm run tokens:set -- color.palette.heading --light "#123456" >/dev/null || exit 1
+  npm run dist >/dev/null || exit 1
+  grep -q -- '--ct-color-heading: #123456' "dist/${GENERATED_NAME}.variables.css" || exit 1
+  [ "$(git status --porcelain)" = " M tokens/color.json" ] || { git status --porcelain; exit 1; }
+  git checkout -q -- tokens/color.json || exit 1
+  npm run dist >/dev/null || exit 1
+  rm -rf .git
+) || { fail "A colour edit in tokens/color.json did not build into the variables stylesheet alone."; exit 1; }
+pass "A colour edit builds into the variables stylesheet."
 
 info "Provisioning a site with the generated theme."
 PROVISION_EXTENSION="${GENERATED_NAME}" \
